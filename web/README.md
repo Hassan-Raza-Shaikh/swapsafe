@@ -33,3 +33,7 @@ lib/theme.ts         every UI string, serious + funny skins
 ```
 
 Note: Next's file tracer crashes on BigInt literals like `10n` in client code, so the code uses `BigInt("10")`.
+
+## Recording the demo video
+
+`node scripts/record-demo.cjs <url> demo.mp4` opens a fresh browser, clicks **Play it for me** and records the whole autopilot run (about a minute) to an MP4. Add `--phone` for a portrait phone recording or `--funny` for the Pakka Deal skin. Needs Playwright's Chromium and ffmpeg.

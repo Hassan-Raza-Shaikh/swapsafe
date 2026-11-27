@@ -6,8 +6,9 @@ import { DEMO_LISTINGS } from "../ai/demo-listings";
 import { safeGet, safeSet } from "../burner";
 import { parseTerms, State, TxError, type DealView, type Engine, type Rep, type TLEvent, type WriteFn } from "../types";
 
-const KEY = "swapsafe.sim.v2";
+const KEY = "swapsafe.sim.v3";
 const SELLER_BOT = "0x8f3A21c9E4b07D5e6A1f92C3b8D04e7F15a6C2d9" as Address;
+const FRESH_SELLER = "0xD4e61B07a9C3f25E8b10c7A4F3d9E2b58C06a1F7" as Address; // 1-day-old account
 const JURORS = [
   "0x3C7e9B12a4F05d8E61c2A97f0B3d54E8a1F6c0B4",
   "0xA91d04F6c3E27b58D9e1F0a4C6b83D2e75f1A9C3",
@@ -35,7 +36,7 @@ const lc = (a: string) => a.toLowerCase();
 function seed(): SimState {
   const deals: SimDeal[] = DEMO_LISTINGS.slice(0, 6).map((l, id) => ({
     id,
-    seller: SELLER_BOT,
+    seller: (l.request.sellerAgeDays ?? 99) <= 1 ? FRESH_SELLER : SELLER_BOT,
     buyer: ZERO,
     price: parseEther(l.seedPriceAvax).toString(),
     inspectWindow: 60,
@@ -53,7 +54,7 @@ function seed(): SimState {
     votesRelease: 0,
   }));
   const events: SimState["events"] = {};
-  deals.forEach((d) => (events[d.id] = [{ kind: "Created", tx: fakeHash(), time: now() - 3600, actor: SELLER_BOT, amount: d.price }]));
+  deals.forEach((d) => (events[d.id] = [{ kind: "Created", tx: fakeHash(), time: now() - 3600, actor: d.seller, amount: d.price }]));
   return { balances: {}, deals, reps: { [lc(SELLER_BOT)]: { completed: 7, disputesWon: 0, disputesLost: 0 } }, votes: {}, events, jurors: {} };
 }
 

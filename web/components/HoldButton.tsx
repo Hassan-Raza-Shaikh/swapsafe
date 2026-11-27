@@ -89,7 +89,7 @@ export default function HoldButton({
         <span className="absolute inset-y-0 left-0 bg-ink/35" style={{ width: `${p * 100}%` }} />
         <span className="relative min-w-0">
           <span className="eyebrow block opacity-85">{busy ? "Sending to Avalanche…" : nudge ? "Keep holding, don't just tap" : eyebrow}</span>
-          <span className="anton block truncate text-[clamp(1.5rem,5vw,2.2rem)] leading-none">{label}</span>
+          <span className="anton block text-[1.65rem] leading-[1.02] sm:text-[1.85rem]">{label}</span>
         </span>
         <span className="relative grid h-16 w-16 shrink-0 place-items-center">
           <svg viewBox="0 0 60 60" className="absolute inset-0 -rotate-90">

@@ -297,6 +297,8 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     </div>
   );
 
+  // Account age comes from the listing (as OLX shows it); a days-old account is never "trusted".
+  const freshAccount = deal.terms.sellerAgeDays !== undefined && deal.terms.sellerAgeDays < 7;
   const details = (
     <div className="card card-blush overflow-hidden p-5 sm:p-6">
       <div className="stripes pointer-events-none absolute inset-0 opacity-60" />
@@ -322,10 +324,11 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
           <span>{t("sellerProfile")}:</span>
           <AddrLink address={deal.seller} />
           {rep && (
-            <span className={`chip chip-sm ${rep.disputesLost > 0 ? "bg-tomato" : rep.completed >= 3 ? "bg-mint" : "bg-canvas"}`}>
-              {rep.disputesLost > 0 ? t("flagged") : rep.completed >= 3 ? t("trusted") : t("newSeller")} · {rep.completed} done · {rep.disputesLost} lost
+            <span className={`chip chip-sm ${rep.disputesLost > 0 ? "bg-tomato" : rep.completed >= 3 && !freshAccount ? "bg-mint" : "bg-canvas"}`}>
+              {rep.disputesLost > 0 ? t("flagged") : rep.completed >= 3 && !freshAccount ? t("trusted") : t("newSeller")} · {rep.completed} done · {rep.disputesLost} lost
             </span>
           )}
+          {freshAccount && <span className="chip chip-sm bg-mustard">Listing account {deal.terms.sellerAgeDays === 0 ? "made today" : `${deal.terms.sellerAgeDays} day old`}</span>}
           {deal.buyer !== ZERO && (
             <>
               <span className="ml-2">Buyer:</span>

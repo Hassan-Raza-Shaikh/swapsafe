@@ -77,6 +77,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const saved = safeGet(TKEY);
     const th = q === "funny" || q === "serious" ? q : saved === "funny" ? "funny" : "serious";
     setThemeState(th);
+    if (q === "funny" || q === "serious") safeSet(TKEY, q); // keep the skin across pages
     try {
       const p = JSON.parse(safeGet(PKEY) || "null");
       if (p) setProgress((old) => ({ ...old, ...p }));

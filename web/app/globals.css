@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 246 247 251;
+  --card: 255 255 255;
+  --ink: 15 23 42;
+  --muted: 100 116 139;
+  --line: 226 232 240;
+  --brand: 16 122 87;
+  --good: 22 163 74;
+  --warn: 217 119 6;
+  --bad: 220 38 38;
+  --radius: 14px;
+}
+html[data-skin="funny"] {
+  --bg: 255 248 231;
+  --card: 255 255 255;
+  --ink: 40 20 10;
+  --muted: 120 90 70;
+  --line: 245 222 179;
+  --brand: 219 39 119;
+  --good: 22 163 74;
+  --warn: 234 88 12;
+  --bad: 220 38 38;
+  --radius: 20px;
+}
+html[data-skin="funny"] .display { font-family: var(--font-fun), var(--font-display); letter-spacing: 0; }
+
+body { background: rgb(var(--bg)); color: rgb(var(--ink)); font-family: var(--font-body), system-ui, sans-serif; }
+.display { font-family: var(--font-display), system-ui, sans-serif; letter-spacing: -0.02em; }
+@layer components {
+.card { background: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: var(--radius); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: calc(var(--radius) - 4px); padding: .7rem 1.1rem; font-weight: 600; transition: transform .08s, opacity .15s, background .15s; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: rgb(var(--brand)); color: white; }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-ghost { background: transparent; border: 1px solid rgb(var(--line)); color: rgb(var(--ink)); }
+.btn-ghost:hover:not(:disabled) { background: rgb(var(--line) / .5); }
+.btn-bad { background: rgb(var(--bad)); color: white; }
+.btn-dark { background: rgb(var(--ink)); color: rgb(var(--card)); }
+}
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pulse-dot { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
+.pop { animation: pop .35s ease-out; }
+@keyframes pop { 0% { transform: scale(.94); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+.shake { animation: shake .45s ease-in-out; }
+@keyframes shake { 0%,100% { transform: translateX(0) } 20%,60% { transform: translateX(-6px) } 40%,80% { transform: translateX(6px) } }

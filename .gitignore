@@ -1,0 +1,11 @@
+.secrets/
+*.env
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/dry-run/
+node_modules/
+.next/
+contracts/lib/
+contracts/broadcast/
+.env*
+*.tsbuildinfo

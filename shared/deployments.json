@@ -1,0 +1,11 @@
+{
+  "chainId": 43113,
+  "network": "fuji",
+  "placeholder": true,
+  "SwapSafe": "0x0000000000000000000000000000000000000000",
+  "Faucet": "0x0000000000000000000000000000000000000000",
+  "deployBlock": 0,
+  "sellerBot": "0x0000000000000000000000000000000000000000",
+  "jurorBots": [],
+  "explorer": "https://testnet.snowtrace.io"
+}

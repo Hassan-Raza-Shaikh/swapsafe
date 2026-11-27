@@ -1,0 +1,127 @@
+import type { Address, Hex } from "viem";
+
+export enum State {
+  Listed,
+  Paid,
+  Shipped,
+  Released,
+  Disputed,
+  Refunded,
+  Cancelled,
+}
+
+export const STATE_KEYS = [
+  "stateListed",
+  "statePaid",
+  "stateShipped",
+  "stateReleased",
+  "stateDisputed",
+  "stateRefunded",
+  "stateCancelled",
+] as const;
+
+export interface Terms {
+  description: string;
+  condition: string[];
+  pricePKR?: number;
+  emoji?: string;
+  sellerAgeDays?: number;
+  city?: string;
+}
+
+export interface DealView {
+  id: number;
+  seller: Address;
+  buyer: Address;
+  price: bigint;
+  inspectWindow: number;
+  shippedAt: number;
+  state: State;
+  title: string;
+  termsURI: string;
+  terms: Terms;
+  votesRefund: number;
+  votesRelease: number;
+}
+
+export interface Rep {
+  completed: number;
+  disputesWon: number;
+  disputesLost: number;
+}
+
+export type TLKind =
+  | "Created"
+  | "Paid"
+  | "Shipped"
+  | "Released"
+  | "Disputed"
+  | "Voted"
+  | "Refunded"
+  | "Cancelled"
+  | "Reverted";
+
+export interface TLEvent {
+  kind: TLKind;
+  tx?: Hex;
+  block?: bigint;
+  time?: number; // unix seconds
+  actor?: Address;
+  detail?: string;
+  refund?: boolean;
+  byTimeout?: boolean;
+  amount?: bigint;
+}
+
+export class TxError extends Error {
+  reason: string;
+  hash?: Hex;
+  constructor(reason: string, hash?: Hex) {
+    super(reason);
+    this.reason = reason;
+    this.hash = hash;
+  }
+}
+
+export type WriteFn = "pay" | "accept" | "dispute" | "createDeal" | "cancel" | "claimAfterTimeout";
+
+export interface CheatResult {
+  reason: string;
+  hash?: Hex; // a real reverted tx on the explorer, when available
+}
+
+export interface Engine {
+  mode: "live" | "sim";
+  balance(addr: Address): Promise<bigint>;
+  fund(addr: Address): Promise<{ hash?: Hex; skipped?: boolean }>;
+  listDeals(): Promise<DealView[]>;
+  getDeal(id: number): Promise<DealView>;
+  jurorsOf(id: number): Promise<Address[]>;
+  votesOf(id: number, jurors: Address[]): Promise<number[]>; // 0 none, 1 refund, 2 release
+  reputation(addr: Address): Promise<Rep>;
+  timeline(id: number): Promise<TLEvent[]>;
+  write(fn: WriteFn, args: unknown[], value?: bigint): Promise<Hex>;
+  botShip(id: number): Promise<Hex | undefined>;
+  botVote(id: number, index: number, reason: string): Promise<Hex | undefined>;
+  botCheat(id: number, kind: "accept" | "claim"): Promise<CheatResult>;
+}
+
+export function parseTerms(uri: string): Terms {
+  const t = (uri || "").trim();
+  if (t.startsWith("{")) {
+    try {
+      const j = JSON.parse(t);
+      return {
+        description: String(j.description ?? ""),
+        condition: Array.isArray(j.condition) ? j.condition.map(String) : [],
+        pricePKR: typeof j.pricePKR === "number" ? j.pricePKR : undefined,
+        emoji: typeof j.emoji === "string" ? j.emoji : undefined,
+        sellerAgeDays: typeof j.sellerAgeDays === "number" ? j.sellerAgeDays : undefined,
+        city: typeof j.city === "string" ? j.city : undefined,
+      };
+    } catch {
+      /* fall through */
+    }
+  }
+  return { description: t, condition: [] };
+}

@@ -1,0 +1,133 @@
+// Demo bots (server-side keys, Fuji only): fund burner wallets, seller ships,
+// jurors vote, and the scammer seller tries to grab escrowed money.
+import { NextResponse } from "next/server";
+import { createPublicClient, createWalletClient, http, isAddress, parseEther, type Address, type Hex } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { chain, RPC_URL, SWAPSAFE_ADDRESS, SWAPSAFE_ABI, FAUCET_ADDRESS, FAUCET_ABI, HAS_DEPLOYMENT } from "@/lib/config";
+import { revertReason } from "@/lib/engine/revert";
+
+export const runtime = "nodejs";
+export const maxDuration = 30;
+export const dynamic = "force-dynamic";
+
+const pub = createPublicClient({ chain, transport: http(RPC_URL) });
+const norm = (k?: string) => (k ? ((k.startsWith("0x") ? k : `0x${k}`) as Hex) : undefined);
+const sellerKey = norm(process.env.BOT_SELLER_KEY?.trim());
+const funderKey = norm(process.env.BOT_FUNDER_KEY?.trim()) || sellerKey;
+const jurorKeys = (process.env.BOT_JUROR_KEYS || "").split(",").map((s) => norm(s.trim())).filter(Boolean) as Hex[];
+
+function wallet(key: Hex) {
+  const account = privateKeyToAccount(key);
+  return { account, client: createWalletClient({ account, chain, transport: http(RPC_URL) }) };
+}
+
+const recentFunds = new Map<string, number>();
+
+async function getDeal(id: number) {
+  return (await pub.readContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "getDeal", args: [BigInt(id)] })) as {
+    seller: Address;
+    buyer: Address;
+    state: number;
+    shippedAt: number;
+    inspectWindow: number;
+  };
+}
+
+const err = (error: string, status = 400) => NextResponse.json({ error }, { status });
+
+export async function POST(req: Request) {
+  if (!HAS_DEPLOYMENT) return err("Contracts not deployed yet", 503);
+  let body: { action?: string; address?: string; dealId?: number; index?: number; reason?: string; kind?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return err("Bad JSON");
+  }
+  try {
+    switch (body.action) {
+      case "fund": {
+        const to = body.address;
+        if (!to || !isAddress(to)) return err("Bad address");
+        if (!funderKey) return err("Funder not configured", 503);
+        const bal = await pub.getBalance({ address: to });
+        if (bal >= parseEther("0.1")) return NextResponse.json({ skipped: true });
+        const last = recentFunds.get(to.toLowerCase()) || 0;
+        if (Date.now() - last < 60_000) return NextResponse.json({ skipped: true });
+        recentFunds.set(to.toLowerCase(), Date.now());
+        const { client } = wallet(funderKey);
+        let hash: Hex;
+        try {
+          // Faucet.dripTo pays out 0.5 test AVAX; our server pays the gas.
+          hash = await client.writeContract({ address: FAUCET_ADDRESS, abi: FAUCET_ABI, functionName: "dripTo", args: [to], chain });
+        } catch {
+          // Faucet cooldown/empty: fall back to a direct transfer from the funder.
+          hash = await client.sendTransaction({ to, value: parseEther("0.3"), chain });
+        }
+        await pub.waitForTransactionReceipt({ hash });
+        return NextResponse.json({ hash });
+      }
+      case "ship": {
+        if (!sellerKey) return err("Seller bot not configured", 503);
+        const id = Number(body.dealId);
+        const d = await getDeal(id);
+        const { account, client } = wallet(sellerKey);
+        if (d.seller.toLowerCase() !== account.address.toLowerCase()) return err("Not a bot listing");
+        if (d.state !== 1) return NextResponse.json({ skipped: true });
+        const tracking = `TCS-${4821930 + ((id * 7919) % 99999)}`;
+        const hash = await client.writeContract({
+          address: SWAPSAFE_ADDRESS,
+          abi: SWAPSAFE_ABI,
+          functionName: "markShipped",
+          args: [BigInt(id), `Shipped via TCS, tracking ${tracking}`],
+          chain,
+        });
+        await pub.waitForTransactionReceipt({ hash });
+        return NextResponse.json({ hash });
+      }
+      case "vote": {
+        const id = Number(body.dealId);
+        const idx = Number(body.index);
+        const jurors = (await pub.readContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "jurorsOf", args: [BigInt(id)] })) as Address[];
+        const target = jurors[idx]?.toLowerCase();
+        const key = jurorKeys.find((k) => privateKeyToAccount(k).address.toLowerCase() === target);
+        if (!key) return err("Juror bot key not found", 503);
+        const d = await getDeal(id);
+        if (d.state !== 4) return NextResponse.json({ skipped: true });
+        const voted = Number(await pub.readContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "voteOf", args: [BigInt(id), jurors[idx]] }));
+        if (voted) return NextResponse.json({ skipped: true });
+        const refund = /brick|eent|fake|empty|stone|scam|not.*(same|working)/i.test(body.reason || "") || Math.random() < 0.5;
+        const { client } = wallet(key);
+        const hash = await client.writeContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "vote", args: [BigInt(id), refund], chain });
+        await pub.waitForTransactionReceipt({ hash });
+        return NextResponse.json({ hash, refund });
+      }
+      case "cheat": {
+        if (!sellerKey) return err("Seller bot not configured", 503);
+        const id = Number(body.dealId);
+        const fn = body.kind === "claim" ? "claimAfterTimeout" : "accept";
+        const { account, client } = wallet(sellerKey);
+        let reason = "Reverted";
+        try {
+          await pub.simulateContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: fn, args: [BigInt(id)], account });
+          // Did not revert (e.g. window already over and claim is legit): don't send.
+          return NextResponse.json({ reason: fn === "claimAfterTimeout" ? "Window over: anyone may release" : "Allowed" });
+        } catch (e) {
+          reason = revertReason(e);
+        }
+        // Send it anyway with a fixed gas limit so the failed tx is visible on the explorer.
+        let hash: Hex | undefined;
+        try {
+          hash = await client.writeContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: fn, args: [BigInt(id)], gas: BigInt(120000), chain });
+          await pub.waitForTransactionReceipt({ hash });
+        } catch {
+          /* still fine: we have the revert reason */
+        }
+        return NextResponse.json({ reason, hash });
+      }
+      default:
+        return err("Unknown action");
+    }
+  } catch (e) {
+    return err(revertReason(e), 500);
+  }
+}

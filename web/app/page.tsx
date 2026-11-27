@@ -6,6 +6,7 @@ import type { CopyKey } from "@/lib/theme";
 import type { DealView } from "@/lib/types";
 import DealCard from "@/components/DealCard";
 import ChatDemo from "@/components/ChatDemo";
+import ProofPanel from "@/components/ProofPanel";
 import { Spinner } from "@/components/ui";
 import { useDemoTargets } from "@/components/Guide";
 
@@ -123,6 +124,8 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      <ProofPanel />
 
       {/* WHY BLOCKCHAIN */}
       <section>

@@ -262,6 +262,16 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine {
     async botVote(id, index, reason) {
       return (await post({ action: "vote", dealId: id, index, reason })).hash;
     },
+    async stats() {
+      const [deals, jurors] = await Promise.all([
+        read<bigint>("dealCount").then(Number),
+        read<bigint>("jurorCount").then(Number).catch(() => 0),
+      ]);
+      const all = await this.listDeals().catch(() => [] as DealView[]);
+      const locked = all.filter((d) => d.state === 1 || d.state === 2 || d.state === 4).reduce((a, d) => a + d.price, BigInt(0));
+      const completed = all.filter((d) => d.state === 3 || d.state === 5).length;
+      return { deals, jurors, locked, completed };
+    },
     async restock() {
       await post({ action: "restock" }).catch(() => {});
     },

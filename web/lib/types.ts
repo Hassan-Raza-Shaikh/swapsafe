@@ -105,6 +105,7 @@ export interface Engine {
   botVote(id: number, index: number, reason: string): Promise<Hex | undefined>;
   botCheat(id: number, kind: "accept" | "claim"): Promise<CheatResult>;
   restock(): Promise<void>;
+  stats(): Promise<{ deals: number; jurors: number; locked: bigint; completed: number }>;
 }
 
 export function parseTerms(uri: string): Terms {

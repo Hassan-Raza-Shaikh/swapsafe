@@ -13,6 +13,7 @@ import Timeline from "./Timeline";
 import HoldButton from "./HoldButton";
 import MoneyFlow from "./MoneyFlow";
 import Recap from "./Recap";
+import ShareBox from "./ShareBox";
 import { AddrLink, avax, emojiFor, pkr, sleep, Spinner, TxLink } from "./ui";
 import { useScam } from "./useScam";
 
@@ -325,6 +326,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
           <div className="hidden md:block">{actionCard}</div>
           <div className="hidden md:block"><AiPanel ai={ai} /></div>
           <div className="hidden md:block">{cheat}</div>
+          {deal.state === State.Listed && <ShareBox deal={deal} />}
         </div>
       </div>
     </div>

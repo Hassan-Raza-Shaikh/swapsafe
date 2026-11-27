@@ -5,6 +5,7 @@ import { useApp } from "@/lib/app";
 import type { CopyKey } from "@/lib/theme";
 import type { DealView } from "@/lib/types";
 import DealCard from "@/components/DealCard";
+import ChatDemo from "@/components/ChatDemo";
 import { Spinner } from "@/components/ui";
 import { useDemoTargets } from "@/components/Guide";
 
@@ -67,24 +68,25 @@ export default function Home() {
             <p className="mt-3 max-w-md text-[15px] font-bold opacity-80">{t("tryHint")}</p>
             {coreErr && <p className="mt-2 text-sm font-bold text-bad">{coreErr}</p>}
             {fundError && <p className="mt-2 text-sm font-bold text-bad">Funding failed: {fundError}</p>}
-          </div>
-          <div className="card card-ink overflow-hidden p-5 sm:p-6">
+          <div className="card card-ink mt-7 overflow-hidden p-5 sm:p-6">
             <div className="dots pointer-events-none absolute inset-0 opacity-20" />
             <div className="relative">
               <div className="eyebrow text-blush">{t("statLabel")}</div>
-              <div className="mt-3 space-y-4">
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <div className="anton text-5xl leading-none text-blush">34%</div>
+                  <div className="anton text-4xl leading-none text-blush">34%</div>
                   <p className="mt-1 text-sm font-semibold text-canvas/85">of Facebook Marketplace listings tested by TSB were scams.</p>
                 </div>
                 <div>
-                  <div className="anton text-5xl leading-none text-mustard">457 of 77,000</div>
+                  <div className="anton text-4xl leading-none text-mustard">457 of 77,000</div>
                   <p className="mt-1 text-sm font-semibold text-canvas/85">Pakistani cybercrime complaints (Jan to May 2026) that became registered cases.</p>
                 </div>
               </div>
               <p className="mt-4 text-xs text-canvas/60">Sources: Sky News / TSB (Jan 2024); Express Tribune (Jun 2026).</p>
             </div>
           </div>
+          </div>
+          <ChatDemo />
         </div>
       </section>
 

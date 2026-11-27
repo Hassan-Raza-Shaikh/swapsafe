@@ -113,7 +113,7 @@ export default function Home() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="anton text-4xl sm:text-5xl">{t("listings")}</h2>
-            <p className="font-semibold opacity-80">{t("listingsSub")}</p>
+            <p className="font-semibold opacity-80">{engine.mode === "live" ? t("listingsSub") : "Demo listings, simulated in your browser until the Fuji contracts are live."}</p>
           </div>
         </div>
         {err && <p className="card card-tomato p-4 text-sm font-bold">Could not reach Avalanche Fuji: {err}</p>}

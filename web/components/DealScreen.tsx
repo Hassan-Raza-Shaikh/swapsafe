@@ -39,9 +39,12 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
 
   useEffect(() => setReason(t("disputeReasonDefault")), [t]);
 
+  const engineRef = useRef(engine);
+  engineRef.current = engine;
   const load = useCallback(async () => {
     try {
       const d = await engine.getDeal(id);
+      if (engineRef.current !== engine) return; // engine switched (e.g. ?sim=1) while loading
       setDeal(d);
       if (d.state === State.Disputed || d.votesRefund + d.votesRelease > 0) {
         const js = await engine.jurorsOf(id);

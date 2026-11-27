@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 /** Press-and-hold action bar (BOTB style). Irreversible money moves need a hold, not a tap. */
 export default function HoldButton({
@@ -25,11 +25,22 @@ export default function HoldButton({
   const raf = useRef<number | null>(null);
   const start = useRef(0);
   const fired = useRef(false);
+  const [nudge, setNudge] = useState(false);
+  const nudgeT = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stop = () => {
+    const wasHolding = raf.current !== null;
     if (raf.current) cancelAnimationFrame(raf.current);
     raf.current = null;
-    if (!fired.current) setP(0);
+    if (!fired.current) {
+      setP(0);
+      // A quick tap does nothing on purpose; say so instead of looking broken.
+      if (wasHolding) {
+        setNudge(true);
+        if (nudgeT.current) clearTimeout(nudgeT.current);
+        nudgeT.current = setTimeout(() => setNudge(false), 1800);
+      }
+    }
   };
   const tick = () => {
     const v = Math.min(1, (performance.now() - start.current) / ms);
@@ -49,6 +60,7 @@ export default function HoldButton({
   const begin = () => {
     if (disabled || busy || raf.current) return;
     fired.current = false;
+    setNudge(false);
     start.current = performance.now();
     raf.current = requestAnimationFrame(tick);
   };
@@ -56,6 +68,7 @@ export default function HoldButton({
 
   const bg = tone === "teal" ? "bg-teal text-canvas" : tone === "tomato" ? "bg-tomato text-ink" : "bg-ink text-blush";
   const C = 2 * Math.PI * 26;
+  const hintId = useId();
   return (
     <div>
       <button
@@ -68,12 +81,14 @@ export default function HoldButton({
         onKeyDown={(e) => (e.key === " " || e.key === "Enter") && !e.repeat && (e.preventDefault(), begin())}
         onKeyUp={(e) => (e.key === " " || e.key === "Enter") && stop()}
         onContextMenu={(e) => e.preventDefault()}
+        aria-label={`${eyebrow}: ${typeof label === "string" ? label : ""}`.replace(/: $/, "")}
+        aria-describedby={hint ? hintId : undefined}
         className={`relative flex w-full select-none items-center justify-between gap-3 overflow-hidden rounded-[1.6rem] border-[3px] border-ink px-5 py-4 text-left shadow-hard transition-transform active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60 ${bg}`}
         style={{ touchAction: "none" }}
       >
         <span className="absolute inset-y-0 left-0 bg-ink/35" style={{ width: `${p * 100}%` }} />
         <span className="relative min-w-0">
-          <span className="eyebrow block opacity-85">{busy ? "Sending to Avalanche…" : eyebrow}</span>
+          <span className="eyebrow block opacity-85">{busy ? "Sending to Avalanche…" : nudge ? "Keep holding, don't just tap" : eyebrow}</span>
           <span className="anton block truncate text-[clamp(1.5rem,5vw,2.2rem)] leading-none">{label}</span>
         </span>
         <span className="relative grid h-16 w-16 shrink-0 place-items-center">
@@ -90,7 +105,7 @@ export default function HoldButton({
           )}
         </span>
       </button>
-      {hint && <p className="mt-2 text-xs font-bold opacity-70">{hint}</p>}
+      {hint && <p id={hintId} className="mt-2 text-xs font-bold opacity-70">{hint}</p>}
     </div>
   );
 }

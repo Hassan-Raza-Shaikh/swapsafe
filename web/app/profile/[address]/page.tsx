@@ -13,8 +13,12 @@ export default function Profile({ params }: { params: { address: Address } }) {
   const [deals, setDeals] = useState<DealView[]>([]);
   const a = params.address;
   useEffect(() => {
-    engine.reputation(a).then(setRep).catch(() => {});
-    engine.listDeals().then((ds) => setDeals(ds.filter((d) => [d.seller, d.buyer].some((x) => x.toLowerCase() === a.toLowerCase())))).catch(() => {});
+    let live = true;
+    engine.reputation(a).then((r) => live && setRep(r)).catch(() => {});
+    engine.listDeals().then((ds) => live && setDeals(ds.filter((d) => [d.seller, d.buyer].some((x) => x.toLowerCase() === a.toLowerCase())))).catch(() => {});
+    return () => {
+      live = false;
+    };
   }, [engine, a]);
   const badge = !rep ? null : rep.disputesLost > 0 ? t("flagged") : rep.completed >= 3 ? t("trusted") : t("newSeller");
   return (

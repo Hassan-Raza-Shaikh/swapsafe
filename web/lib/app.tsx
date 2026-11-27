@@ -54,7 +54,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const signer = useRef<Signer | null>(null);
   const addrRef = useRef<Address | null>(null);
 
-  const forceSim = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("sim") === "1";
+  // Read ?sim=1 after mount so the first client render matches the server HTML.
+  const [forceSim, setForceSim] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("sim") === "1") setForceSim(true);
+  }, []);
   const engine = useMemo<Engine>(
     () =>
       HAS_DEPLOYMENT && !forceSim

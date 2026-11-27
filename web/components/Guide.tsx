@@ -30,10 +30,12 @@ export function useDemoTargets() {
 }
 
 export default function Guide() {
-  const { t, progress, getStarted, funding } = useApp();
+  const { t, progress, getStarted, funding, resetProgress } = useApp();
   const { scam, legit } = useDemoTargets();
   const [open, setOpen] = useState(false);
-  const current = STEPS.find((s) => !progress[s]);
+  // Next step after the furthest one done (a judge may skip "spot the scam").
+  const lastDone = STEPS.reduce((m, s, i) => (progress[s] ? i : m), -1);
+  const current = STEPS.slice(lastDone + 1).find((s) => !progress[s]) ?? STEPS.find((s) => !progress[s]);
   const doneCount = STEPS.filter((s) => progress[s]).length;
 
   const action = (s: Step) => {
@@ -87,7 +89,12 @@ export default function Guide() {
             <div className="h-full bg-teal transition-all duration-500" style={{ width: `${(doneCount / STEPS.length) * 100}%` }} />
           </div>
           {list}
-          {!current && <p className="pop mt-3 rounded-2xl border-[3px] border-ink bg-mint p-3 text-sm font-bold">{t("g_done")}</p>}
+          {!current && (
+            <div className="pop mt-3 rounded-2xl border-[3px] border-ink bg-mint p-3 text-sm font-bold">
+              {t("g_done")}
+              <button className="mt-2 block underline underline-offset-2" onClick={resetProgress}>Run the demo again</button>
+            </div>
+          )}
         </div>
       </aside>
       <div className="fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-ink bg-canvas p-3 lg:hidden">

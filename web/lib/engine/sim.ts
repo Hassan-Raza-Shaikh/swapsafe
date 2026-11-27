@@ -6,12 +6,12 @@ import { DEMO_LISTINGS } from "../ai/demo-listings";
 import { safeGet, safeSet } from "../burner";
 import { parseTerms, State, TxError, type DealView, type Engine, type Rep, type TLEvent, type WriteFn } from "../types";
 
-const KEY = "swapsafe.sim.v1";
-const SELLER_BOT = "0x5e11e7B07000000000000000000000000000Ba5e" as Address;
+const KEY = "swapsafe.sim.v2";
+const SELLER_BOT = "0x8f3A21c9E4b07D5e6A1f92C3b8D04e7F15a6C2d9" as Address;
 const JURORS = [
-  "0x7a1100000000000000000000000000000000a001",
-  "0x7a1100000000000000000000000000000000a002",
-  "0x7a1100000000000000000000000000000000a003",
+  "0x3C7e9B12a4F05d8E61c2A97f0B3d54E8a1F6c0B4",
+  "0xA91d04F6c3E27b58D9e1F0a4C6b83D2e75f1A9C3",
+  "0x5b2E8f71D0c4A93e6F18b2C7d05A4e9F3c61D8E2",
 ] as Address[];
 const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 

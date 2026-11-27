@@ -150,7 +150,9 @@ async function blockTime(n: bigint) {
   return Number(b.timestamp);
 }
 
-export function createLiveEngine(getSigner: () => Signer | null): Engine {
+let listCache: { at: number; p: Promise<DealView[]> } | null = null;
+
+export function createLiveEngine(getSigner: () => Signer | null): Engine & { listDealsFresh(): Promise<DealView[]> } {
   const read = <T,>(functionName: string, args: unknown[] = []) =>
     publicClient.readContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName, args }) as Promise<T>;
 
@@ -161,6 +163,7 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine {
       body: JSON.stringify(body),
     });
     const j = await res.json().catch(() => ({}));
+    listCache = null;
     if (!res.ok) throw new TxError(j.error || `Bot error ${res.status}`, j.hash);
     return j as { hash?: Hex; reason?: string; skipped?: boolean };
   }
@@ -170,7 +173,16 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine {
     balance: (addr) => publicClient.getBalance({ address: addr }),
     fund: async (addr) => post({ action: "fund", address: addr }),
 
-    async listDeals() {
+    listDeals() {
+      // Several widgets poll the listing; share one RPC round-trip per 4 seconds.
+      const now = Date.now();
+      if (listCache && now - listCache.at < 4000) return listCache.p;
+      const p = this.listDealsFresh();
+      listCache = { at: now, p };
+      p.catch(() => (listCache = null));
+      return p;
+    },
+    async listDealsFresh() {
       const count = Number(await read<bigint>("dealCount"));
       if (!count) return [];
       const ids = Array.from({ length: count }, (_, i) => i);
@@ -252,6 +264,7 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine {
         throw new TxError(revertReason(e));
       }
       const rc = await publicClient.waitForTransactionReceipt({ hash });
+      listCache = null;
       if (rc.status !== "success") throw new TxError("Transaction reverted", hash);
       return hash;
     },

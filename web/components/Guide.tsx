@@ -103,7 +103,7 @@ export default function Guide() {
         <div role="button" tabIndex={0} className="flex w-full cursor-pointer items-center gap-3 text-left" onClick={() => setOpen(!open)}>
           <span className="anton grid h-10 w-10 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-teal text-canvas">{current ? String(STEPS.indexOf(current) + 1).padStart(2, "0") : "✓"}</span>
           <span className="min-w-0 flex-1">
-            <span className="eyebrow block opacity-70">{t("guideTitle")} · {doneCount}/{STEPS.length}</span>
+            <span className="eyebrow block opacity-80">{t("guideTitle")} · {doneCount}/{STEPS.length}</span>
             <span className="anton block truncate text-lg leading-tight">{current ? t(`g_${current}` as CopyKey) : t("g_done")}</span>
           </span>
           {current && <span onClick={(e) => e.stopPropagation()}>{action(current)}</span>}

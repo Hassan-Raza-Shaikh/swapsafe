@@ -13,7 +13,7 @@ export default function Footer() {
             SwapSafe contract ↗
           </a>
         ) : (
-          <span className="opacity-60">Contracts: Solidity on Avalanche C-Chain (Fuji)</span>
+          <span className="opacity-80">Contracts: Solidity on Avalanche C-Chain (Fuji)</span>
         )}
       </div>
     </footer>

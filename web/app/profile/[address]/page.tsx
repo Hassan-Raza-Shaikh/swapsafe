@@ -28,7 +28,7 @@ export default function Profile({ params }: { params: { address: Address } }) {
         <div className="anton text-4xl">{t("profile")}</div>
         <div className="mt-1 flex flex-wrap items-center gap-3">
           <h1 className="mono break-all text-base font-bold">{a}</h1>
-          <AddrLink address={a} profile={false} />
+          {engine.mode === "live" && <AddrLink address={a} profile={false} />}
         </div>
         {me && me.toLowerCase() === a.toLowerCase() && (
           <p className="mt-3 rounded-2xl border-[3px] border-ink bg-blush p-3 text-sm font-bold">
@@ -38,7 +38,7 @@ export default function Profile({ params }: { params: { address: Address } }) {
         {badge && <div className="mt-4"><span className={`stamp ${rep!.disputesLost > 0 ? "bg-tomato" : rep!.completed >= 3 ? "bg-mint" : "bg-blush"}`}>{badge}</span></div>}
         <div className="mt-5 grid grid-cols-3 gap-3">
           {([["completed", rep?.completed], ["disputesWon", rep?.disputesWon], ["disputesLost", rep?.disputesLost]] as const).map(([k, v]) => (
-            <div key={k} className={`card !shadow-hard-sm p-4 text-center ${k === "completed" ? "card-mint" : k === "disputesWon" ? "card-blush" : "card-tomato"}`}>
+            <div key={k} className={`card !shadow-hard-sm p-4 text-center ${k === "completed" ? "card-mint" : k === "disputesWon" ? "card-blush" : v ? "card-tomato" : "card-mist"}`}>
               <div className="anton text-5xl">{v ?? "–"}</div>
               <div className="text-xs font-bold">{t(k)}</div>
             </div>

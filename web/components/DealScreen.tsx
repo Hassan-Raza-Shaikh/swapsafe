@@ -202,7 +202,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
       </div>
       <MoneyFlow state={deal.state} price={deal.price} />
       <div key={deal.state} className="fade-up rounded-2xl border-[3px] border-dashed border-ink/60 p-3">
-        <div className="eyebrow opacity-70">⛓ {t("onchainLabel")}</div>
+        <div className="eyebrow opacity-80">⛓ {t("onchainLabel")}</div>
         <p className="mt-1 text-[14px] font-semibold leading-snug">{t(`oc_${State[deal.state]}` as CopyKey)}</p>
       </div>
 

@@ -88,7 +88,7 @@ export default function HoldButton({
       >
         <span className="absolute inset-y-0 left-0 bg-ink/35" style={{ width: `${p * 100}%` }} />
         <span className="relative min-w-0">
-          <span className="eyebrow block opacity-85">{busy ? "Sending to Avalanche…" : nudge ? "Keep holding, don't just tap" : eyebrow}</span>
+          <span className="eyebrow block">{busy ? "Sending to Avalanche…" : nudge ? "Keep holding, don't just tap" : eyebrow}</span>
           <span className="anton block text-[1.65rem] leading-[1.02] sm:text-[1.85rem]">{label}</span>
         </span>
         <span className="relative grid h-16 w-16 shrink-0 place-items-center">
@@ -105,7 +105,7 @@ export default function HoldButton({
           )}
         </span>
       </button>
-      {hint && <p id={hintId} className="mt-2 text-xs font-bold opacity-70">{hint}</p>}
+      {hint && <p id={hintId} className="mt-2 text-xs font-bold opacity-80">{hint}</p>}
     </div>
   );
 }

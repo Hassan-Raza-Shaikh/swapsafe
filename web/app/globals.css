@@ -8,12 +8,12 @@
 :root {
   --canvas: 239 225 219;
   --ink: 0 66 80;
-  --teal: 0 125 145;
+  --teal: 0 110 128; /* BOTB teal #007d91, darkened a touch for WCAG AA text contrast */
   --blush: 255 214 222;
   --mist: 209 211 212;
   --mustard: 255 200 87;
   --mint: 183 228 204;
-  --tomato: 255 122 89;
+  --tomato: 255 132 102;
 
   --bg: var(--canvas);
   --card: 247 238 233;
@@ -35,8 +35,8 @@
 html[data-skin="funny"] {
   --bg: var(--blush);
   --card: 255 241 232;
-  --brand: 214 51 108;
-  --teal: 214 51 108;
+  --brand: 184 37 90;
+  --teal: 184 37 90;
 }
 
 html { -webkit-font-smoothing: antialiased; }

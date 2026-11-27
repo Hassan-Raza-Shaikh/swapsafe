@@ -25,7 +25,7 @@ export default function MoneyFlow({ state, price }: { state: State; price: bigin
             : "Locked in the contract. Nobody can take it out early.";
   return (
     <div className="rounded-2xl border-[3px] border-ink bg-canvas p-3">
-      <div className="eyebrow mb-2 opacity-70">Where's the money?</div>
+      <div className="eyebrow mb-2 opacity-80">Where's the money?</div>
       <div className="relative grid grid-cols-3 items-center">
         <div className="absolute left-[16%] right-[16%] top-[22px] h-[3px] bg-ink" />
         {nodes.map((n, i) => (

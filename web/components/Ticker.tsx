@@ -19,7 +19,7 @@ export default function Ticker() {
     </span>
   ));
   return (
-    <div className="ticker-band" aria-label={items.join(". ")}>
+    <div className="ticker-band" role="region" aria-label={items.join(". ")}>
       <div className="ticker anton text-[15px] leading-6 sm:text-lg" aria-hidden>
         {row}
         {row}

@@ -21,7 +21,11 @@ export function useDemoTargets() {
   }, [engine]);
   const scam = deals.find((d) => /ps5/i.test(d.title));
   const buyable = deals.filter((d) => d.state === State.Listed && /iphone 13/i.test(d.title));
-  const legit = buyable[0] || deals.find((d) => d.state === State.Listed && !/ps5|rs ?15/i.test(d.title));
+  const legit = buyable[0] || deals.find((d) => d.state === State.Listed && !/ps5|rs ?15|15 pro|rtx/i.test(d.title));
+  const need = deals.length > 0 && buyable.length < 2;
+  useEffect(() => {
+    if (need) engine.restock().then(() => engine.listDeals().then(setDeals)).catch(() => {});
+  }, [need, engine]);
   return { scam, legit };
 }
 

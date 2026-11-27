@@ -104,6 +104,7 @@ export interface Engine {
   botShip(id: number): Promise<Hex | undefined>;
   botVote(id: number, index: number, reason: string): Promise<Hex | undefined>;
   botCheat(id: number, kind: "accept" | "claim"): Promise<CheatResult>;
+  restock(): Promise<void>;
 }
 
 export function parseTerms(uri: string): Terms {

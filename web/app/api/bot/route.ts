@@ -22,6 +22,7 @@ function wallet(key: Hex) {
 }
 
 const recentFunds = new Map<string, number>();
+let lastRestock = 0;
 
 async function getDeal(id: number) {
   return (await pub.readContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "getDeal", args: [BigInt(id)] })) as {
@@ -30,6 +31,7 @@ async function getDeal(id: number) {
     state: number;
     shippedAt: number;
     inspectWindow: number;
+    title: string;
   };
 }
 
@@ -100,6 +102,37 @@ export async function POST(req: Request) {
         const hash = await client.writeContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "vote", args: [BigInt(id), refund], chain });
         await pub.waitForTransactionReceipt({ hash });
         return NextResponse.json({ hash, refund });
+      }
+      case "restock": {
+        // Keeps at least 2 buyable demo iPhones listed so every judge can run the demo.
+        if (!sellerKey) return err("Seller bot not configured", 503);
+        const now = Date.now();
+        if (now - lastRestock < 20_000) return NextResponse.json({ skipped: true });
+        const { account, client } = wallet(sellerKey);
+        const count = Number(await pub.readContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "dealCount" }));
+        const from = Math.max(0, count - 40);
+        const ids = Array.from({ length: count - from }, (_, i) => from + i);
+        const deals = await Promise.all(ids.map((i) => getDeal(i)));
+        const open = deals.filter((d) => d.state === 0 && d.seller.toLowerCase() === account.address.toLowerCase() && /iphone 13/i.test(d.title)).length;
+        if (open >= 2) return NextResponse.json({ skipped: true, open });
+        lastRestock = now;
+        const terms = JSON.stringify({
+          description: "PTA approved, 128GB Midnight. Battery health 86%. Small scratch on the back near the camera, screen perfect. Box and cable included. Can meet in Islamabad F-10 or ship with SwapSafe escrow.",
+          condition: ["Battery 86%", "Screen not cracked", "PTA approved", "Box + cable"],
+          pricePKR: 105000,
+          emoji: "📱",
+          sellerAgeDays: 210,
+          city: "Islamabad",
+        });
+        const hash = await client.writeContract({
+          address: SWAPSAFE_ADDRESS,
+          abi: SWAPSAFE_ABI,
+          functionName: "createDeal",
+          args: ["iPhone 13, 128GB, battery 86%", terms, parseEther("0.03"), 120],
+          chain,
+        });
+        await pub.waitForTransactionReceipt({ hash });
+        return NextResponse.json({ hash });
       }
       case "cheat": {
         if (!sellerKey) return err("Seller bot not configured", 503);

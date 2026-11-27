@@ -218,6 +218,17 @@ export function createSimEngine(getMe: () => Address | null): Engine {
       save();
       return h;
     },
+    async restock() {
+      s = load();
+      const open = s.deals.filter((d) => d.state === State.Listed && /iphone 13/i.test(d.title)).length;
+      if (open >= 1) return;
+      const src = s.deals.find((d) => /iphone 13/i.test(d.title));
+      if (!src) return;
+      const id = s.deals.length;
+      s.deals.push({ ...src, id, buyer: ZERO, state: State.Listed, shippedAt: 0, votesRefund: 0, votesRelease: 0 });
+      log(id, { kind: "Created", actor: src.seller, amount: BigInt(src.price) });
+      save();
+    },
     async botCheat(id, kind) {
       await delay(1000);
       const d = deal(id);

@@ -20,12 +20,12 @@ export default function DealCard({ deal, index = 0 }: { deal: DealView; index?: 
       style={{ animationDelay: `${index * 0.06}s` }}
     >
       <div className={`${index % 2 ? "dots" : "stripes"} pointer-events-none absolute inset-0 opacity-60`} />
-      <div className="relative flex items-start justify-between gap-3">
+      <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-end gap-2.5">
           <div className="grid h-20 w-20 place-items-center rounded-2xl border-[3px] border-ink bg-white text-5xl">{emojiFor(deal.title, deal.terms.emoji)}</div>
           <span className="num text-2xl">{String(deal.id + 1).padStart(2, "0")}</span>
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="ml-auto flex flex-col items-end gap-2">
           <RiskBadge verdict={ai?.verdict} score={ai?.score} loading={!ai} />
           {sold && <span className="chip chip-sm bg-canvas">{t(STATE_KEYS[deal.state])}</span>}
         </div>

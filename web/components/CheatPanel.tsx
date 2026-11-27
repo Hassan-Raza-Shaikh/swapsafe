@@ -4,6 +4,12 @@ import { useApp } from "@/lib/app";
 import type { CheatResult, DealView } from "@/lib/types";
 import { Spinner, TxLink } from "./ui";
 
+const RULES: Record<string, string> = {
+  "Only buyer": "function accept(uint256 dealId) external {\n  require(msg.sender == d.buyer, \"Only buyer\");\n  ...\n}\n// and there is no withdraw() function at all",
+  "Inspection window open": "function claimAfterTimeout(uint256 dealId) external {\n  require(block.timestamp > d.shippedAt + d.inspectWindow,\n          \"Inspection window open\");\n  ...\n}",
+  "Not shipped": "require(d.state == State.Shipped, \"Not shipped\");",
+};
+
 export default function CheatPanel({ deal, onResult }: { deal: DealView; onResult?: (r: CheatResult) => void }) {
   const { t, engine, mark, theme } = useApp();
   const [busy, setBusy] = useState<"accept" | "claim" | null>(null);
@@ -47,6 +53,10 @@ export default function CheatPanel({ deal, onResult }: { deal: DealView; onResul
             <div className="anton text-2xl">🚫 {t("blocked")}</div>
             <div className="mono mt-1 text-sm font-bold">revert(&quot;{res.reason}&quot;)</div>
             <p className="mt-1 text-[13px] font-semibold">{t("blockedSub")}</p>
+            <div className="mt-3 rounded-xl border-[3px] border-ink bg-ink p-3 text-canvas">
+              <div className="eyebrow text-blush">{t("ruleThatBlocked")}</div>
+              <pre className="mono mt-1 overflow-x-auto whitespace-pre text-[12px] leading-relaxed">{RULES[res.reason] || RULES["Only buyer"]}</pre>
+            </div>
             <div className="mt-1"><TxLink hash={res.hash} label="See the failed transaction" /></div>
           </div>
         )}

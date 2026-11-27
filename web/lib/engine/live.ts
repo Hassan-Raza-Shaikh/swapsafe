@@ -221,6 +221,9 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine {
     async botVote(id, index, reason) {
       return (await post({ action: "vote", dealId: id, index, reason })).hash;
     },
+    async restock() {
+      await post({ action: "restock" }).catch(() => {});
+    },
     async botCheat(id, kind): Promise<CheatResult> {
       const r = await post({ action: "cheat", dealId: id, kind });
       return { reason: r.reason || "Reverted", hash: r.hash };

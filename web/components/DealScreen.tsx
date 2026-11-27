@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Address, Hex } from "viem";
 import { useApp } from "@/lib/app";
+import type { CopyKey } from "@/lib/theme";
+import { SELLER_BOT } from "@/lib/config";
 import { State, STATE_KEYS, TxError, type DealView, type Rep, type TLEvent } from "@/lib/types";
 import AiPanel from "./AiPanel";
 import CheatPanel from "./CheatPanel";
@@ -77,7 +79,8 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     if (deal.state === State.Refunded || (deal.state === State.Released && votes.some(Boolean))) mark("resolved");
 
     const k = `${deal.id}:${deal.state}`;
-    if (deal.state === State.Paid && !botRan.current[k]) {
+    const botListing = engine.mode === "sim" || !SELLER_BOT || lc(deal.seller) === lc(SELLER_BOT);
+    if (deal.state === State.Paid && botListing && !botRan.current[k]) {
       botRan.current[k] = true;
       (async () => {
         await sleep(5000);
@@ -156,6 +159,10 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
         <span className="chip chip-sm bg-ink text-blush">{t(STATE_KEYS[deal.state])}</span>
       </div>
       <MoneyFlow state={deal.state} price={deal.price} />
+      <div key={deal.state} className="fade-up rounded-2xl border-[3px] border-dashed border-ink/60 p-3">
+        <div className="eyebrow opacity-70">⛓ {t("onchainLabel")}</div>
+        <p className="mt-1 text-[14px] font-semibold leading-snug">{t(`oc_${State[deal.state]}` as CopyKey)}</p>
+      </div>
 
       {deal.state === State.Listed && !isSeller && (
         <>

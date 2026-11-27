@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useApp } from "@/lib/app";
-import { addrUrl } from "@/lib/config";
 import { avax, short, Spinner } from "./ui";
 
 export function Logo({ size = 40 }: { size?: number }) {
@@ -42,9 +41,7 @@ export default function Header() {
           </button>
           {address ? (
             <a
-              href={engine.mode === "live" ? addrUrl(address) : `/profile/${address}`}
-              target={engine.mode === "live" ? "_blank" : undefined}
-              rel="noreferrer"
+              href={`/profile/${address}`}
               className="btn btn-dark !px-3 !py-1.5 text-sm"
               title={walletKind === "core" ? "Core wallet" : "Test wallet stored in this browser"}
             >

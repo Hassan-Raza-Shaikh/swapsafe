@@ -124,6 +124,15 @@ const serious = {
   holdHint: "Hold so a stray tap can't send money.",
   footer: "Built for BASECAMP 2026 on Avalanche Fuji testnet. Test money only.",
   contractProof: "Check it yourself",
+  onchainLabel: "What just happened on-chain",
+  oc_Listed: "This listing lives inside the SwapSafe contract. Anyone can read it, nobody can secretly edit the price.",
+  oc_Paid: "pay() moved the money from your wallet into the SwapSafe contract. The seller has received nothing yet.",
+  oc_Shipped: "The seller called markShipped(). The contract started your inspection timer. Only you can release or dispute.",
+  oc_Disputed: "dispute() froze the money and the contract picked 3 random jurors from people who staked AVAX to judge.",
+  oc_Refunded: "Two jurors voted refund, so the contract sent the money straight back to the buyer. The seller's record now shows a lost dispute, forever.",
+  oc_Released: "The contract paid the seller and added +1 completed deal to their wallet's reputation.",
+  oc_Cancelled: "The seller cancelled before anyone paid. No money ever moved.",
+  ruleThatBlocked: "The rule in the contract that stopped you",
   funnyLabel: "",
 };
 

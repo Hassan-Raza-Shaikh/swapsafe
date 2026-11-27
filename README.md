@@ -20,14 +20,14 @@ Send a SwapSafe link in any OLX, Facebook or WhatsApp chat. The buyer's money si
 
 ## Try it in 60 seconds (for judges)
 
-You do not need a wallet, AVAX, or any setup.
+You do not need a wallet, AVAX, or any setup. Short on time? Click **▶ Play it for me** and the whole flow below runs by itself in about 45 seconds, with real transactions.
 
 1. Open the live demo and click **Try it in 60 seconds**. A throwaway "burner" wallet is created in your browser and our Faucet contract sends it test AVAX (we pay the gas for that first drip).
 2. Look at the listings. The **"PS5 brand new, Rs15,000"** listing gets a red AI warning with the reasons ("price far below market", "asks you to pay outside the app").
 3. Open a **used iPhone 13** listing and press and hold **Pay into escrow**. Your test AVAX is now locked in the contract. Click the explorer link to see it on-chain.
 4. A demo seller bot marks the phone as shipped a few seconds later.
-5. Press and hold **"It's a brick!"** to open a dispute. Three randomly picked jurors vote live, and the refund lands back in your wallet.
-6. Open the **seller cheat panel** and try to take the money early. The contract rejects it, and the app shows the exact `require()` line that blocked it.
+5. Open the **seller cheat panel** and try to take the money early. The contract rejects it, and the app shows the exact `require()` line that blocked it.
+6. Press and hold **"It's a brick!"** to open a dispute. Three randomly picked jurors vote live, and the refund lands back in your wallet.
 7. Open the seller's profile: the lost dispute is now on their record permanently.
 
 Every step is a real Fuji transaction with an explorer link. Along the way the app shows a **"where's the money"** strip (buyer → contract → seller), a short **"what just happened on-chain"** note after each step, and an end-of-demo recap listing every transaction. Listings restock automatically, so every judge gets a fresh iPhone to buy.

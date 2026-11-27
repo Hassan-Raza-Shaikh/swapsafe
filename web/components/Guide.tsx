@@ -5,6 +5,7 @@ import { useApp, STEPS, type Step } from "@/lib/app";
 import type { CopyKey } from "@/lib/theme";
 import type { DealView } from "@/lib/types";
 import { State } from "@/lib/types";
+import { PlayForMe } from "./Autopilot";
 
 export function useDemoTargets() {
   const { engine } = useApp();
@@ -89,6 +90,7 @@ export default function Guide() {
             <div className="h-full bg-teal transition-all duration-500" style={{ width: `${(doneCount / STEPS.length) * 100}%` }} />
           </div>
           {list}
+          <PlayForMe className="btn btn-ghost mt-3 w-full !py-1.5 text-sm" />
           {!current && (
             <div className="pop mt-3 rounded-2xl border-[3px] border-ink bg-mint p-3 text-sm font-bold">
               {t("g_done")}
@@ -107,7 +109,12 @@ export default function Guide() {
           {current && <span onClick={(e) => e.stopPropagation()}>{action(current)}</span>}
           <span className="text-lg font-bold">{open ? "▾" : "▴"}</span>
         </div>
-        {open && <div className="mt-3 max-h-[50vh] overflow-auto">{list}</div>}
+        {open && (
+          <div className="mt-3 max-h-[50vh] overflow-auto">
+            {list}
+            <PlayForMe className="btn btn-ghost mt-3 w-full !py-1.5 text-sm" />
+          </div>
+        )}
       </div>
     </>
   );

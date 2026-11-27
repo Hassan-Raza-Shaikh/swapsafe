@@ -14,7 +14,7 @@ export function TxLink({ hash, label = "View on explorer" }: { hash?: string; la
   const { engine } = useApp();
   if (!hash) return null;
   if (engine.mode === "sim")
-    return <span className="text-xs font-semibold opacity-60">tx {short(hash)} (simulated)</span>;
+    return <span className="whitespace-nowrap text-xs font-semibold opacity-60" title={`Simulated tx ${hash}`}>{label === "tx" ? "sim tx" : `tx ${short(hash)} (simulated)`}</span>;
   return (
     <a href={txUrl(hash)} target="_blank" rel="noreferrer" className="text-xs font-bold underline decoration-2 underline-offset-2 hover:text-teal">
       {label} ↗

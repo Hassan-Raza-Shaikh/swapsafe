@@ -1,4 +1,5 @@
 "use client";
+import { PlayForMe } from "@/components/Autopilot";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/app";
@@ -60,6 +61,7 @@ export default function Home() {
               <button className="btn btn-primary !px-6 !py-3.5 text-lg" onClick={start} disabled={funding}>
                 {funding ? <><Spinner /> {t("funding")}</> : progress.wallet ? <>{t("g_sawScam")} →</> : <>{t("tryBtn")} →</>}
               </button>
+              <PlayForMe className="btn btn-ghost !py-3.5" />
               {!address && (
                 <button className="btn btn-ghost" onClick={() => connectCore().catch((e) => setCoreErr(e?.message || String(e)))}>
                   {t("connectCore")}

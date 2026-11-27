@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/lib/app";
 import type { CheatResult, DealView } from "@/lib/types";
 import { Spinner, TxLink } from "./ui";
@@ -10,7 +10,7 @@ const RULES: Record<string, string> = {
   "Not shipped": "require(d.state == State.Shipped, \"Not shipped\");",
 };
 
-export default function CheatPanel({ deal, onResult }: { deal: DealView; onResult?: (r: CheatResult) => void }) {
+export default function CheatPanel({ deal, onResult, auto }: { deal: DealView; onResult?: (r: CheatResult) => void; auto?: boolean }) {
   const { t, engine, mark, theme } = useApp();
   const [busy, setBusy] = useState<"accept" | "claim" | null>(null);
   const [res, setRes] = useState<CheatResult | null>(null);
@@ -32,8 +32,26 @@ export default function CheatPanel({ deal, onResult }: { deal: DealView; onResul
     }
   };
 
+  // Autopilot: play the scammer once, a few seconds after the parcel ships.
+  const box = useRef<HTMLDivElement>(null);
+  const autoRan = useRef(false);
+  useEffect(() => {
+    // The deal page renders this panel twice (phone and desktop layouts); only the visible one acts.
+    if (!auto || autoRan.current || !box.current?.offsetParent) return;
+    const a = setTimeout(() => box.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 1500);
+    const b = setTimeout(() => {
+      autoRan.current = true;
+      go("accept");
+    }, 3500);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto]);
+
   return (
-    <div className="card card-blush overflow-hidden">
+    <div ref={box} className="card card-blush scroll-mt-24 overflow-hidden">
       <div className="stripes pointer-events-none absolute inset-0 opacity-60" />
       <div className="relative space-y-3 p-5">
         <div className="anton flex items-center gap-2 text-2xl">

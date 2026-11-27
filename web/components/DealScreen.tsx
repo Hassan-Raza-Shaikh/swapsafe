@@ -21,7 +21,7 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 const lc = (a?: string) => (a || "").toLowerCase();
 
 export default function DealScreen({ id, juryFocus = false }: { id: number; juryFocus?: boolean }) {
-  const { t, engine, address, getStarted, mark, refreshBalance, balance, funding } = useApp();
+  const { t, engine, address, getStarted, mark, refreshBalance, balance, funding, autopilot, progress } = useApp();
   const [deal, setDeal] = useState<DealView | null>(null);
   const [events, setEvents] = useState<TLEvent[]>([]);
   const [extra, setExtra] = useState<TLEvent[]>([]);
@@ -141,6 +141,43 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     await run("pay", () => engine.write("pay", [BigInt(deal.id)], deal.price));
   };
 
+  // Autopilot: pay, then (after the cheat attempt) dispute, with pauses so a viewer can follow.
+  const autoDone = useRef<Record<string, boolean>>({});
+  const scammyNow = ai?.verdict === "likely_scam";
+  const leftNow = deal ? Math.max(0, deal.shippedAt + deal.inspectWindow - now) : 0;
+  useEffect(() => {
+    if (!autopilot || !deal || busy) return;
+    let key = "";
+    let act: (() => void) | null = null;
+    let wait = 3000;
+    if (deal.state === State.Listed && progress.wallet && progress.sawScam && !progress.paid && ai && !scammyNow && !isSeller) {
+      key = `pay:${deal.id}`;
+      act = pay;
+    } else if (deal.state === State.Shipped && isBuyer && progress.cheated && leftNow > 5 && reason.trim()) {
+      key = `dispute:${deal.id}`;
+      wait = 4500;
+      act = () => run("dispute", () => engine.write("dispute", [BigInt(deal.id), reason.trim()]));
+    }
+    if (!act || autoDone.current[key]) return;
+    document.getElementById("deal-action")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const id = setTimeout(() => {
+      autoDone.current[key] = true;
+      act!();
+    }, wait);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autopilot, deal?.state, deal?.id, busy, ai, scammyNow, isBuyer, isSeller, progress, leftNow > 5]);
+
+  // Autopilot on the scam listing: bring the AI warning into view.
+  useEffect(() => {
+    if (!autopilot || !scammyNow) return;
+    const id = setTimeout(() => {
+      const el = Array.from(document.querySelectorAll<HTMLElement>("[data-ai-panel]")).find((e) => e.offsetParent);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 1200);
+    return () => clearTimeout(id);
+  }, [autopilot, scammyNow]);
+
   if (notFound)
     return (
       <p className="card card-blush p-6 font-bold">
@@ -158,7 +195,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
   const scammy = ai?.verdict === "likely_scam";
 
   const actionCard = (
-    <div className="card card-canvas space-y-4 p-5">
+    <div id="deal-action" className="card card-canvas scroll-mt-24 space-y-4 p-5">
       <div className="flex items-center justify-between gap-3">
         <span className="anton text-2xl">{isBuyer ? t("yourDeal") : "Deal"}</span>
         <span className="chip chip-sm bg-ink text-blush">{t(STATE_KEYS[deal.state])}</span>
@@ -304,7 +341,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
   const jury = showJury && jurors.length > 0 ? <JuryPanel deal={deal} jurors={jurors} votes={votes} reason={disputedReason} /> : null;
   const timeline = <Timeline events={[...events, ...extra]} />;
   const cheat = escrowed ? (
-    <CheatPanel deal={deal} onResult={(r) => setExtra((x) => [...x, { kind: "Reverted", detail: r.reason, tx: r.hash, time: Math.floor(Date.now() / 1000) }])} />
+    <CheatPanel deal={deal} auto={autopilot && isBuyer && deal.state === State.Shipped && !progress.cheated} onResult={(r) => setExtra((x) => [...x, { kind: "Reverted", detail: r.reason, tx: r.hash, time: Math.floor(Date.now() / 1000) }])} />
   ) : null;
 
   const recap = isBuyer && (deal.state === State.Refunded || deal.state === State.Released) ? <Recap deal={deal} events={events} /> : null;
@@ -318,7 +355,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
           {juryFocus && jury ? jury : details}
           <div className="space-y-6 md:hidden">
             {actionCard}
-            <AiPanel ai={ai} />
+            <div data-ai-panel><AiPanel ai={ai} /></div>
             {cheat}
           </div>
           {!juryFocus && jury}
@@ -327,7 +364,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
         <div className="space-y-6">
           {recap && <div className="hidden md:block">{recap}</div>}
           <div className="hidden md:block">{actionCard}</div>
-          <div className="hidden md:block"><AiPanel ai={ai} /></div>
+          <div data-ai-panel className="hidden md:block"><AiPanel ai={ai} /></div>
           <div className="hidden md:block">{cheat}</div>
           {deal.state === State.Listed && <ShareBox deal={deal} />}
         </div>

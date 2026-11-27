@@ -27,6 +27,8 @@ type Ctx = {
   progress: Record<Step, boolean>;
   mark: (s: Step) => void;
   resetProgress: () => void;
+  autopilot: boolean;
+  setAutopilot: (on: boolean) => void;
 };
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -40,6 +42,7 @@ declare global {
 
 const PKEY = "swapsafe.progress.v1";
 const TKEY = "swapsafe.theme";
+const AKEY = "swapsafe.autopilot";
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeName>("serious");
@@ -51,6 +54,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<Record<Step, boolean>>(
     () => Object.fromEntries(STEPS.map((s) => [s, false])) as Record<Step, boolean>,
   );
+  const [autopilot, setAutopilotState] = useState(false);
   const signer = useRef<Signer | null>(null);
   const addrRef = useRef<Address | null>(null);
 
@@ -81,6 +85,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     const b = loadBurner();
     if (b) useBurner(b);
+    if (safeGet(AKEY) === "1") setAutopilotState(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -124,6 +129,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       safeSet(PKEY, JSON.stringify(n));
       return n;
     });
+  }, []);
+
+  const setAutopilot = useCallback((on: boolean) => {
+    setAutopilotState(on);
+    safeSet(AKEY, on ? "1" : "0");
   }, []);
 
   const resetProgress = () => {
@@ -186,7 +196,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppCtx.Provider
-      value={{ theme, setTheme, t, engine, address, walletKind, balance, funding, fundError, getStarted, connectCore, refreshBalance, progress, mark, resetProgress }}
+      value={{ theme, setTheme, t, engine, address, walletKind, balance, funding, fundError, getStarted, connectCore, refreshBalance, progress, mark, resetProgress, autopilot, setAutopilot }}
     >
       {children}
     </AppCtx.Provider>

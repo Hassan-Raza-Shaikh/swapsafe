@@ -7,6 +7,7 @@ import Guide from "@/components/Guide";
 import SimBanner from "@/components/SimBanner";
 import Ticker from "@/components/Ticker";
 import Footer from "@/components/Footer";
+import Autopilot from "@/components/Autopilot";
 
 const body = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-body" });
 const display = Anton({ subsets: ["latin"], variable: "--font-display", weight: "400" });
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Guide />
           </div>
           <Footer />
+          <Autopilot />
         </AppProvider>
       </body>
     </html>

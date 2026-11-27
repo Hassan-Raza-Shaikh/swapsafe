@@ -21,6 +21,26 @@ function wallet(key: Hex) {
   return { account, client: createWalletClient({ account, chain, transport: http(RPC_URL) }) };
 }
 
+// One bot key = one nonce sequence. Restock, ship, fund and cheat can arrive at
+// the same moment from different judges, so writes per key run one at a time
+// (within this instance) and retry once if another instance took the nonce.
+const locks = new Map<string, Promise<unknown>>();
+function serial<T>(key: Hex, fn: () => Promise<T>): Promise<T> {
+  const id = privateKeyToAccount(key).address;
+  const run = (locks.get(id) || Promise.resolve()).then(() => retryNonce(fn));
+  locks.set(id, run.catch(() => undefined));
+  return run;
+}
+async function retryNonce<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    if (!/nonce|replacement|already known|underpriced/i.test(String((e as Error)?.message))) throw e;
+    await new Promise((r) => setTimeout(r, 1500));
+    return fn();
+  }
+}
+
 const recentFunds = new Map<string, number>();
 let lastRestock = 0;
 
@@ -57,15 +77,18 @@ export async function POST(req: Request) {
         if (Date.now() - last < 60_000) return NextResponse.json({ skipped: true });
         recentFunds.set(to.toLowerCase(), Date.now());
         const { client } = wallet(funderKey);
-        let hash: Hex;
-        try {
-          // Faucet.dripTo pays out 0.5 test AVAX; our server pays the gas.
-          hash = await client.writeContract({ address: FAUCET_ADDRESS, abi: FAUCET_ABI, functionName: "dripTo", args: [to], chain });
-        } catch {
-          // Faucet cooldown/empty: fall back to a direct transfer from the funder.
-          hash = await client.sendTransaction({ to, value: parseEther("0.3"), chain });
-        }
-        await pub.waitForTransactionReceipt({ hash });
+        const hash = await serial(funderKey, async () => {
+          let h: Hex;
+          try {
+            // Faucet.dripTo pays out test AVAX; our server pays the gas.
+            h = await client.writeContract({ address: FAUCET_ADDRESS, abi: FAUCET_ABI, functionName: "dripTo", args: [to], chain });
+          } catch {
+            // Faucet cooldown/empty: fall back to a direct transfer from the funder.
+            h = await client.sendTransaction({ to, value: parseEther("0.3"), chain });
+          }
+          await pub.waitForTransactionReceipt({ hash: h });
+          return h;
+        });
         return NextResponse.json({ hash });
       }
       case "ship": {
@@ -76,14 +99,19 @@ export async function POST(req: Request) {
         if (d.seller.toLowerCase() !== account.address.toLowerCase()) return err("Not a bot listing");
         if (d.state !== 1) return NextResponse.json({ skipped: true });
         const tracking = `TCS-${4821930 + ((id * 7919) % 99999)}`;
-        const hash = await client.writeContract({
-          address: SWAPSAFE_ADDRESS,
-          abi: SWAPSAFE_ABI,
-          functionName: "markShipped",
-          args: [BigInt(id), `Shipped via TCS, tracking ${tracking}`],
-          chain,
+        const hash = await serial(sellerKey, async () => {
+          if ((await getDeal(id)).state !== 1) return undefined; // shipped by a parallel request
+          const h = await client.writeContract({
+            address: SWAPSAFE_ADDRESS,
+            abi: SWAPSAFE_ABI,
+            functionName: "markShipped",
+            args: [BigInt(id), `Shipped via TCS, tracking ${tracking}`],
+            chain,
+          });
+          await pub.waitForTransactionReceipt({ hash: h });
+          return h;
         });
-        await pub.waitForTransactionReceipt({ hash });
+        if (!hash) return NextResponse.json({ skipped: true });
         return NextResponse.json({ hash });
       }
       case "vote": {
@@ -99,8 +127,11 @@ export async function POST(req: Request) {
         if (voted) return NextResponse.json({ skipped: true });
         const refund = /brick|eent|fake|empty|stone|scam|not.*(same|working)/i.test(body.reason || "") || Math.random() < 0.5;
         const { client } = wallet(key);
-        const hash = await client.writeContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "vote", args: [BigInt(id), refund], chain });
-        await pub.waitForTransactionReceipt({ hash });
+        const hash = await serial(key, async () => {
+          const h = await client.writeContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "vote", args: [BigInt(id), refund], chain });
+          await pub.waitForTransactionReceipt({ hash: h });
+          return h;
+        });
         return NextResponse.json({ hash, refund });
       }
       case "restock": {
@@ -124,14 +155,17 @@ export async function POST(req: Request) {
           sellerAgeDays: 210,
           city: "Islamabad",
         });
-        const hash = await client.writeContract({
-          address: SWAPSAFE_ADDRESS,
-          abi: SWAPSAFE_ABI,
-          functionName: "createDeal",
-          args: ["iPhone 13, 128GB, battery 86%", terms, parseEther("0.03"), 120],
-          chain,
+        const hash = await serial(sellerKey, async () => {
+          const h = await client.writeContract({
+            address: SWAPSAFE_ADDRESS,
+            abi: SWAPSAFE_ABI,
+            functionName: "createDeal",
+            args: ["iPhone 13, 128GB, battery 86%", terms, parseEther("0.03"), 120],
+            chain,
+          });
+          await pub.waitForTransactionReceipt({ hash: h });
+          return h;
         });
-        await pub.waitForTransactionReceipt({ hash });
         return NextResponse.json({ hash });
       }
       case "cheat": {
@@ -150,8 +184,11 @@ export async function POST(req: Request) {
         // Send it anyway with a fixed gas limit so the failed tx is visible on the explorer.
         let hash: Hex | undefined;
         try {
-          hash = await client.writeContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: fn, args: [BigInt(id)], gas: BigInt(120000), chain });
-          await pub.waitForTransactionReceipt({ hash });
+          hash = await serial(sellerKey, async () => {
+            const h = await client.writeContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: fn, args: [BigInt(id)], gas: BigInt(120000), chain });
+            await pub.waitForTransactionReceipt({ hash: h });
+            return h;
+          });
         } catch {
           /* still fine: we have the revert reason */
         }
@@ -161,6 +198,7 @@ export async function POST(req: Request) {
         return err("Unknown action");
     }
   } catch (e) {
+    console.error(`[bot ${body.action}]`, (e as Error)?.message?.slice(0, 300));
     return err(revertReason(e), 500);
   }
 }

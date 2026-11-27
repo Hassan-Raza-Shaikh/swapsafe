@@ -16,12 +16,14 @@ import Recap from "./Recap";
 import ShareBox from "./ShareBox";
 import { AddrLink, avax, emojiFor, pkr, sleep, Spinner, TxLink } from "./ui";
 import { useScam } from "./useScam";
+import { useDemoTargets } from "./Guide";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 const lc = (a?: string) => (a || "").toLowerCase();
 
 export default function DealScreen({ id, juryFocus = false }: { id: number; juryFocus?: boolean }) {
   const { t, engine, address, getStarted, mark, refreshBalance, balance, funding, autopilot, progress } = useApp();
+  const { legit } = useDemoTargets();
   const [deal, setDeal] = useState<DealView | null>(null);
   const [events, setEvents] = useState<TLEvent[]>([]);
   const [extra, setExtra] = useState<TLEvent[]>([]);
@@ -231,6 +233,14 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
         <button className="btn btn-ghost w-full" disabled={!!busy} onClick={() => run("cancel", () => engine.write("cancel", [BigInt(deal.id)]))}>Cancel listing</button>
       )}
 
+      {!isBuyer && !isSeller && deal.state >= State.Paid && deal.state !== State.Cancelled && (
+        <div className="rounded-2xl border-[3px] border-ink bg-mist p-3 text-[14px] font-bold">
+          You are watching someone else&apos;s deal. Everything here is public on-chain, but only their buyer can act.
+          {legit && legit.id !== deal.id && (
+            <Link href={`/deal/${legit.id}`} className="btn btn-dark mt-2 !py-1 text-xs">Buy your own iPhone →</Link>
+          )}
+        </div>
+      )}
       {deal.state === State.Paid && (
         <div className="flex items-center gap-3 rounded-2xl border-[3px] border-ink bg-blush p-3 font-bold">
           <Spinner /> {t("packing")}
@@ -292,6 +302,9 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
       {error && (
         <div className="shake rounded-2xl border-[3px] border-ink bg-tomato p-3 text-sm font-bold">
           Blocked: {error.msg} <TxLink hash={error.hash} />
+          {/not for sale/i.test(error.msg) && legit && legit.id !== deal.id && (
+            <Link href={`/deal/${legit.id}`} className="btn btn-dark mt-2 !py-1 text-xs">Someone was faster. Open another iPhone →</Link>
+          )}
         </div>
       )}
     </div>

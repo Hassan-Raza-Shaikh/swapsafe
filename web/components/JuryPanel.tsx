@@ -4,28 +4,34 @@ import { useApp } from "@/lib/app";
 import { State, type DealView } from "@/lib/types";
 import { AddrLink } from "./ui";
 
+const FILLS = ["card-teal", "card-blush", "card-canvas"];
+
 export default function JuryPanel({ deal, jurors, votes, reason }: { deal: DealView; jurors: Address[]; votes: number[]; reason?: string }) {
   const { t, theme } = useApp();
   const resolved = deal.state === State.Refunded || (deal.state === State.Released && votes.some(Boolean));
   const refund = deal.state === State.Refunded;
+  const count = votes.filter(Boolean).length;
   return (
-    <div className="card overflow-hidden">
-      <div className="flex items-center justify-between bg-ink px-4 py-3 text-card">
-        <div className="display font-bold">⚖️ {t("jury")}</div>
-        <div className="text-xs opacity-80">{deal.votesRefund + deal.votesRelease}/3 votes · 2 decide</div>
-      </div>
-      <div className="space-y-4 p-4">
-        {reason && <p className="rounded-xl bg-bad/10 p-3 text-sm"><b>Buyer:</b> “{reason}”</p>}
-        <p className="text-xs text-muted">{t("disputeHint")}</p>
-        <div className="grid gap-3 sm:grid-cols-3">
+    <div className="card card-ink overflow-hidden">
+      <div className="stripes pointer-events-none absolute inset-0 opacity-30" />
+      <div className="relative p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="anton text-3xl text-blush">⚖️ {t("jury")}</h3>
+          <span className="chip chip-sm bg-blush">{count}/3 votes · 2 decide</span>
+        </div>
+        {reason && <p className="mt-3 rounded-2xl border-[3px] border-canvas/40 bg-canvas/10 p-3 font-semibold">Buyer says: “{reason}”</p>}
+        <p className="mt-2 text-[13px] font-semibold text-canvas/75">{t("disputeHint")}</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {jurors.map((j, i) => {
             const v = votes[i] || 0;
+            const fill = v === 1 ? "card-mint" : v === 2 ? "card-mustard" : FILLS[i];
             return (
-              <div key={i} className={`rounded-xl border p-3 text-center transition ${v === 1 ? "border-good bg-good/10" : v === 2 ? "border-warn bg-warn/10" : "border-line"}`}>
-                <div className="text-3xl">{v === 0 ? (theme === "funny" ? "🧔" : "👤") : v === 1 ? "💸" : "💼"}</div>
-                <div className="mt-1 text-xs font-semibold">{t("juror")} {i + 1}</div>
-                <div className="mt-0.5"><AddrLink address={j} profile={false} /></div>
-                <div className={`mt-2 text-xs font-semibold ${v === 1 ? "text-good" : v === 2 ? "text-warn" : "text-muted"}`}>
+              <div key={i} className={`card relative overflow-hidden p-3 text-center !shadow-hard-sm ${fill} ${v ? "pop" : ""}`}>
+                <div className="num text-xl">0{i + 1}</div>
+                <div className="text-4xl">{v === 0 ? (theme === "funny" ? "🧔" : "🧑‍⚖️") : v === 1 ? "💸" : "💼"}</div>
+                <div className="anton mt-1 text-lg">{t("juror")} {i + 1}</div>
+                <div><AddrLink address={j} profile={false} /></div>
+                <div className="mt-2 text-xs font-bold">
                   {v === 0 ? (resolved ? "Not needed" : <span className="pulse-dot">{t("waitingVote")}</span>) : v === 1 ? t("votedRefund") : t("votedRelease")}
                 </div>
               </div>
@@ -33,8 +39,9 @@ export default function JuryPanel({ deal, jurors, votes, reason }: { deal: DealV
           })}
         </div>
         {resolved && (
-          <div className={`pop rounded-xl p-4 text-center font-bold display text-lg ${refund ? "bg-good/15 text-good" : "bg-warn/15 text-warn"}`}>
-            {refund ? t("verdictRefund") : t("verdictRelease")}
+          <div className="mt-5 text-center">
+            <span className={`stamp text-2xl ${refund ? "bg-mint text-ink" : "bg-mustard text-ink"}`}>{refund ? t("verdictRefund") : t("verdictRelease")}</span>
+            <p className="mt-3 text-[13px] font-semibold text-canvas/75">The contract paid out by itself the moment the second matching vote landed. No admin pressed anything.</p>
           </div>
         )}
       </div>

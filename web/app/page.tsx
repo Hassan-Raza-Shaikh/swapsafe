@@ -2,10 +2,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/app";
+import type { CopyKey } from "@/lib/theme";
 import type { DealView } from "@/lib/types";
 import DealCard from "@/components/DealCard";
 import { Spinner } from "@/components/ui";
 import { useDemoTargets } from "@/components/Guide";
+
+const STEP_FILLS = ["card-teal", "card-blush", "card-canvas", "card-ink"];
 
 export default function Home() {
   const { t, engine, getStarted, funding, fundError, address, progress, connectCore } = useApp();
@@ -35,51 +38,106 @@ export default function Home() {
     if (scam) router.push(`/deal/${scam.id}`);
   };
 
+  const lines = [t("heroQ1"), t("heroQ2"), t("heroQ3")];
+
   return (
-    <div className="space-y-8">
-      <section className="card relative overflow-hidden p-6 sm:p-10">
-        <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-brand/10 blur-2xl" />
-        <div className="relative max-w-2xl">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-bad/10 px-3 py-1 text-xs font-semibold text-bad">
-            {t("statLabel")}
+    <div className="space-y-14">
+      {/* HERO */}
+      <section>
+        <h1 className="anton leading-[.9]" aria-label={lines.join(" ")}>
+          {lines.map((l, i) => (
+            <span key={i} className={`hero-line text-[clamp(3rem,8.4vw,7rem)] ${i === 2 ? "hero-accent" : ""}`} aria-hidden>
+              <span className="rise" style={{ animationDelay: `${i * 0.12}s` }}>{l}</span>
+            </span>
+          ))}
+        </h1>
+        <div className="mt-7 grid items-start gap-8 lg:grid-cols-[1.25fr_1fr]">
+          <div>
+            <p className="max-w-xl text-lg font-bold leading-snug sm:text-xl">{t("heroSub")}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <button className="btn btn-primary !px-6 !py-3.5 text-lg" onClick={start} disabled={funding}>
+                {funding ? <><Spinner /> {t("funding")}</> : progress.wallet ? <>{t("g_sawScam")} →</> : <>{t("tryBtn")} →</>}
+              </button>
+              {!address && (
+                <button className="btn btn-ghost" onClick={() => connectCore().catch((e) => setCoreErr(e?.message || String(e)))}>
+                  {t("connectCore")}
+                </button>
+              )}
+            </div>
+            <p className="mt-3 max-w-md text-[15px] font-bold opacity-80">{t("tryHint")}</p>
+            {coreErr && <p className="mt-2 text-sm font-bold text-bad">{coreErr}</p>}
+            {fundError && <p className="mt-2 text-sm font-bold text-bad">Funding failed: {fundError}</p>}
           </div>
-          <p className="display mb-6 text-lg font-semibold leading-snug sm:text-xl">
-            <span className="text-bad">34%</span> of Facebook Marketplace listings tested by TSB were scams. In Pakistan, only{" "}
-            <span className="text-bad">457 of 77,000+</span> cybercrime complaints in early 2026 became registered cases.
-          </p>
-          <h1 className="display text-3xl font-bold leading-tight sm:text-5xl">{t("heroTitle")}</h1>
-          <p className="mt-4 text-muted sm:text-lg">{t("heroSub")}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button className="btn btn-primary text-base" onClick={start} disabled={funding}>
-              {funding ? <><Spinner /> {t("funding")}</> : progress.wallet ? `${t("funded")} ✓ ${t("g_sawScam")} →` : t("tryBtn")}
-            </button>
-            {!address && (
-              <button className="btn btn-ghost" onClick={() => connectCore().catch((e) => setCoreErr(e?.message || String(e)))}>{t("connectCore")}</button>
-            )}
+          <div className="card card-ink overflow-hidden p-5 sm:p-6">
+            <div className="dots pointer-events-none absolute inset-0 opacity-20" />
+            <div className="relative">
+              <div className="eyebrow text-blush">{t("statLabel")}</div>
+              <div className="mt-3 space-y-4">
+                <div>
+                  <div className="anton text-5xl leading-none text-blush">34%</div>
+                  <p className="mt-1 text-sm font-semibold text-canvas/85">of Facebook Marketplace listings tested by TSB were scams.</p>
+                </div>
+                <div>
+                  <div className="anton text-5xl leading-none text-mustard">457 of 77,000</div>
+                  <p className="mt-1 text-sm font-semibold text-canvas/85">Pakistani cybercrime complaints (Jan to May 2026) that became registered cases.</p>
+                </div>
+              </div>
+              <p className="mt-4 text-xs text-canvas/60">Sources: Sky News / TSB (Jan 2024); Express Tribune (Jun 2026).</p>
+            </div>
           </div>
-          <p className="mt-3 text-sm text-muted">{t("tryHint")}</p>
-          {coreErr && <p className="mt-2 text-sm text-bad">{coreErr}</p>}
-          {fundError && <p className="mt-2 text-sm text-bad">Funding failed: {fundError}</p>}
-          <p className="mt-4 text-xs text-muted">Sources: Sky News / TSB (Jan 2024); Express Tribune (Jun 2026).</p>
         </div>
       </section>
 
+      {/* HOW */}
       <section>
-        <div className="mb-4 flex items-end justify-between gap-4">
+        <h2 className="anton mb-5 text-4xl sm:text-5xl">{t("howTitle")}</h2>
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((n, i) => (
+            <div key={n} className={`card fade-up overflow-hidden p-5 ${STEP_FILLS[i]}`} style={{ animationDelay: `${0.15 + i * 0.08}s` }}>
+              <div className={`${i % 2 ? "dots" : "stripes"} pointer-events-none absolute inset-0 opacity-50`} />
+              <div className="relative">
+                <span className="num text-4xl">0{n}</span>
+                <div className="anton mt-3 text-[27px] leading-[.95]">{t(`how${n}` as CopyKey)}</div>
+                <p className="mt-2 text-[15px] font-semibold leading-snug opacity-90">{t(`how${n}b` as CopyKey)}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* LISTINGS */}
+      <section id="listings">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="display text-2xl font-bold">{t("listings")}</h2>
-            <p className="text-sm text-muted">{t("listingsSub")}</p>
+            <h2 className="anton text-4xl sm:text-5xl">{t("listings")}</h2>
+            <p className="font-semibold opacity-80">{t("listingsSub")}</p>
           </div>
         </div>
-        {err && <p className="card p-4 text-sm text-bad">Could not reach Avalanche Fuji: {err}</p>}
-        {!deals && !err && <div className="flex items-center gap-2 text-muted"><Spinner /> Loading…</div>}
+        {err && <p className="card card-tomato p-4 text-sm font-bold">Could not reach Avalanche Fuji: {err}</p>}
+        {!deals && !err && <div className="flex items-center gap-2 font-semibold"><Spinner /> Loading…</div>}
         {deals && (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {deals.map((d) => <DealCard key={d.id} deal={d} />)}
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {deals.map((d, i) => <DealCard key={d.id} deal={d} index={i} />)}
           </div>
         )}
+      </section>
+
+      {/* WHY BLOCKCHAIN */}
+      <section>
+        <h2 className="anton mb-5 text-4xl sm:text-5xl">{t("whyTitle")}</h2>
+        <div className="grid gap-5 md:grid-cols-3">
+          {[1, 2, 3].map((n, i) => (
+            <div key={n} className={`card overflow-hidden p-6 ${["card-mustard", "card-mint", "card-blush"][i]}`}>
+              <div className="dots pointer-events-none absolute inset-0 opacity-40" />
+              <div className="relative">
+                <span className="num text-3xl">0{n}</span>
+                <div className="anton mt-2 text-3xl leading-none">{t(`why${n}` as CopyKey)}</div>
+                <p className="mt-2 font-semibold leading-snug">{t(`why${n}b` as CopyKey)}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   );
 }
-

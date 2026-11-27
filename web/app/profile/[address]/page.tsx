@@ -19,25 +19,25 @@ export default function Profile({ params }: { params: { address: Address } }) {
   const badge = !rep ? null : rep.disputesLost > 0 ? t("flagged") : rep.completed >= 3 ? t("trusted") : t("newSeller");
   return (
     <div className="space-y-6">
-      <Link href="/" className="text-sm text-muted hover:text-ink">← {t("backToListings")}</Link>
-      <div className="card p-6">
-        <div className="text-sm text-muted">{t("profile")}</div>
+      <Link href="/" className="btn btn-ghost !py-1.5 text-sm">← {t("backToListings")}</Link>
+      <div className="card card-canvas p-6">
+        <div className="anton text-4xl">{t("profile")}</div>
         <div className="mt-1 flex flex-wrap items-center gap-3">
-          <h1 className="display mono text-xl font-bold break-all">{a}</h1>
+          <h1 className="mono break-all text-base font-bold">{a}</h1>
           <AddrLink address={a} profile={false} />
         </div>
-        {badge && <div className={`mt-3 inline-block rounded-full px-3 py-1 text-sm font-semibold ${rep!.disputesLost > 0 ? "bg-bad/10 text-bad" : rep!.completed >= 3 ? "bg-good/10 text-good" : "bg-line text-muted"}`}>{badge}</div>}
+        {badge && <div className="mt-4"><span className={`stamp ${rep!.disputesLost > 0 ? "bg-tomato" : rep!.completed >= 3 ? "bg-mint" : "bg-blush"}`}>{badge}</span></div>}
         <div className="mt-5 grid grid-cols-3 gap-3">
           {([["completed", rep?.completed], ["disputesWon", rep?.disputesWon], ["disputesLost", rep?.disputesLost]] as const).map(([k, v]) => (
-            <div key={k} className="rounded-xl bg-bg p-4 text-center">
-              <div className="display text-3xl font-bold">{v ?? "–"}</div>
-              <div className="text-xs text-muted">{t(k)}</div>
+            <div key={k} className={`card !shadow-hard-sm p-4 text-center ${k === "completed" ? "card-mint" : k === "disputesWon" ? "card-blush" : "card-tomato"}`}>
+              <div className="anton text-5xl">{v ?? "–"}</div>
+              <div className="text-xs font-bold">{t(k)}</div>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-xs text-muted">Stored in the SwapSafe contract and tied to this wallet. It can't be deleted, and a new wallet starts at zero trust.</p>
+        <p className="mt-5 text-sm font-semibold opacity-80">Stored in the SwapSafe contract and tied to this wallet. It can't be deleted, and a new wallet starts at zero trust.</p>
       </div>
-      {deals.length > 0 && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{deals.map((d) => <DealCard key={d.id} deal={d} />)}</div>}
+      {deals.length > 0 && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{deals.map((d, i) => <DealCard key={d.id} deal={d} index={i} />)}</div>}
     </div>
   );
 }

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk, Baloo_2 } from "next/font/google";
+import { Anton, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/lib/app";
 import Header from "@/components/Header";
 import Guide from "@/components/Guide";
 import SimBanner from "@/components/SimBanner";
+import Ticker from "@/components/Ticker";
+import Footer from "@/components/Footer";
 
-const body = Inter({ subsets: ["latin"], variable: "--font-body" });
-const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700"] });
-const fun = Baloo_2({ subsets: ["latin"], variable: "--font-fun", weight: ["600", "700", "800"] });
+const body = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-body" });
+const display = Anton({ subsets: ["latin"], variable: "--font-display", weight: "400" });
 
 export const metadata: Metadata = {
   title: "SwapSafe: buy from strangers without getting scammed",
@@ -18,15 +19,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-skin="serious" className={`${body.variable} ${display.variable} ${fun.variable}`}>
+    <html lang="en" data-skin="serious" className={`${body.variable} ${display.variable}`}>
       <body className="min-h-screen antialiased">
         <AppProvider>
+          <Ticker />
           <Header />
           <SimBanner />
-          <div className="mx-auto grid max-w-7xl gap-6 px-4 pb-32 pt-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:pb-12">
+          <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-36 pt-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_330px] lg:pb-16">
             <main className="min-w-0">{children}</main>
             <Guide />
           </div>
+          <Footer />
         </AppProvider>
       </body>
     </html>

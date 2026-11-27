@@ -33,32 +33,38 @@ export default function Guide() {
   const doneCount = STEPS.filter((s) => progress[s]).length;
 
   const action = (s: Step) => {
+    const cls = "btn btn-dark !px-3 !py-1 text-xs";
     if (s === "wallet")
       return (
-        <button className="btn btn-primary !px-3 !py-1.5 text-xs" disabled={funding} onClick={() => getStarted()}>
+        <button className={cls} disabled={funding} onClick={() => getStarted()}>
           {funding ? "…" : t("g_go")}
         </button>
       );
-    if (s === "sawScam" && scam) return <Link className="btn btn-primary !px-3 !py-1.5 text-xs" href={`/deal/${scam.id}`}>{t("g_go")}</Link>;
-    if (s === "paid" && legit) return <Link className="btn btn-primary !px-3 !py-1.5 text-xs" href={`/deal/${legit.id}`}>{t("g_go")}</Link>;
+    if (s === "sawScam" && scam) return <Link className={cls} href={`/deal/${scam.id}`}>{t("g_go")}</Link>;
+    if (s === "paid" && legit) return <Link className={cls} href={`/deal/${legit.id}`}>{t("g_go")}</Link>;
     return null;
   };
 
   const list = (
-    <ol className="space-y-1">
+    <ol className="space-y-2">
       {STEPS.map((s, i) => {
         const done = progress[s];
         const cur = s === current;
         return (
-          <li key={s} className={`flex gap-3 rounded-xl p-2 ${cur ? "bg-brand/10" : ""}`}>
-            <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${done ? "bg-good text-white" : cur ? "bg-brand text-white" : "bg-line text-muted"}`}>
-              {done ? "✓" : i + 1}
+          <li
+            key={s}
+            className={`flex items-center gap-3 rounded-2xl border-[3px] px-3 py-2 transition ${
+              cur ? "border-ink bg-teal text-canvas shadow-hard-sm" : done ? "border-transparent opacity-60" : "border-transparent"
+            }`}
+          >
+            <span className={`anton grid h-9 w-9 shrink-0 place-items-center rounded-full border-[3px] text-base ${done ? "border-ink bg-mint text-ink" : cur ? "border-canvas" : "border-ink/40"}`}>
+              {done ? "✓" : String(i + 1).padStart(2, "0")}
             </span>
             <div className="min-w-0 flex-1">
-              <div className={`text-sm font-semibold ${done ? "text-muted line-through decoration-1" : ""}`}>{t(`g_${s}` as CopyKey)}</div>
-              {cur && <div className="mt-0.5 text-xs text-muted">{t(`g_${s}_h` as CopyKey)}</div>}
+              <div className={`anton text-lg leading-tight ${done ? "line-through decoration-2" : ""}`}>{t(`g_${s}` as CopyKey)}</div>
+              {cur && <div className="mt-0.5 text-[13px] font-semibold leading-snug opacity-90">{t(`g_${s}_h` as CopyKey)}</div>}
             </div>
-            {cur && <div className="shrink-0 self-center">{action(s)}</div>}
+            {cur && <div className="shrink-0">{action(s)}</div>}
           </li>
         );
       })}
@@ -68,24 +74,27 @@ export default function Guide() {
   return (
     <>
       <aside className="hidden lg:block">
-        <div className="card sticky top-20 p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="display text-lg font-bold">{t("guideTitle")}</h2>
-            <span className="text-xs text-muted">{doneCount}/{STEPS.length}</span>
+        <div className="card card-canvas sticky top-24 p-4">
+          <div className="mb-3 flex items-center justify-between px-1">
+            <h2 className="anton text-2xl">{t("guideTitle")}</h2>
+            <span className="chip chip-sm bg-blush">{doneCount}/{STEPS.length}</span>
+          </div>
+          <div className="mb-3 h-3 overflow-hidden rounded-full border-[3px] border-ink bg-canvas">
+            <div className="h-full bg-teal transition-all duration-500" style={{ width: `${(doneCount / STEPS.length) * 100}%` }} />
           </div>
           {list}
-          {!current && <p className="mt-3 rounded-xl bg-good/10 p-3 text-sm text-good">{t("g_done")}</p>}
+          {!current && <p className="pop mt-3 rounded-2xl border-[3px] border-ink bg-mint p-3 text-sm font-bold">{t("g_done")}</p>}
         </div>
       </aside>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card p-3 shadow-[0_-8px_24px_rgba(0,0,0,.06)] lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-ink bg-canvas p-3 lg:hidden">
         <div role="button" tabIndex={0} className="flex w-full cursor-pointer items-center gap-3 text-left" onClick={() => setOpen(!open)}>
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">{current ? STEPS.indexOf(current) + 1 : "✓"}</span>
+          <span className="anton grid h-10 w-10 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-teal text-canvas">{current ? String(STEPS.indexOf(current) + 1).padStart(2, "0") : "✓"}</span>
           <span className="min-w-0 flex-1">
-            <span className="block text-xs text-muted">{t("guideTitle")} · {doneCount}/{STEPS.length}</span>
-            <span className="block truncate text-sm font-semibold">{current ? t(`g_${current}` as CopyKey) : t("g_done")}</span>
+            <span className="eyebrow block opacity-70">{t("guideTitle")} · {doneCount}/{STEPS.length}</span>
+            <span className="anton block truncate text-lg leading-tight">{current ? t(`g_${current}` as CopyKey) : t("g_done")}</span>
           </span>
           {current && <span onClick={(e) => e.stopPropagation()}>{action(current)}</span>}
-          <span className="text-muted">{open ? "▾" : "▴"}</span>
+          <span className="text-lg font-bold">{open ? "▾" : "▴"}</span>
         </div>
         {open && <div className="mt-3 max-h-[50vh] overflow-auto">{list}</div>}
       </div>

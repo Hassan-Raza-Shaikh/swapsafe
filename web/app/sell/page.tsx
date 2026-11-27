@@ -48,30 +48,30 @@ export default function Sell() {
     }
   };
 
-  const field = "w-full rounded-xl border border-line bg-card px-3 py-2 text-sm";
+  const field = "field mt-1";
   return (
     <div className="grid gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      <div className="card space-y-4 p-5">
+      <div className="card card-canvas space-y-4 p-5 sm:p-6">
         <div>
-          <h1 className="display text-2xl font-bold">{t("sellTitle")}</h1>
-          <p className="text-sm text-muted">{t("sellSub")}</p>
+          <h1 className="anton text-5xl leading-none">{t("sellTitle")}</h1>
+          <p className="mt-2 font-semibold opacity-80">{t("sellSub")}</p>
         </div>
-        <label className="block text-sm font-medium">Title<input className={field} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+        <label className="block text-sm font-bold">Title<input className={field} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-sm font-medium">Price (Rs)<input type="number" className={field} value={pricePKR} onChange={(e) => setPricePKR(Number(e.target.value))} /></label>
-          <label className="block text-sm font-medium">Escrow amount (test AVAX)<input className={field} value={priceAvax} onChange={(e) => setPriceAvax(e.target.value)} /></label>
+          <label className="block text-sm font-bold">Price (Rs)<input type="number" className={field} value={pricePKR} onChange={(e) => setPricePKR(Number(e.target.value))} /></label>
+          <label className="block text-sm font-bold">Escrow amount (test AVAX)<input className={field} value={priceAvax} onChange={(e) => setPriceAvax(e.target.value)} /></label>
         </div>
-        <label className="block text-sm font-medium">Description<textarea rows={3} className={field} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
-        <label className="block text-sm font-medium">Condition checklist (one per line)<textarea rows={3} className={field} value={condition} onChange={(e) => setCondition(e.target.value)} /></label>
-        <label className="block text-sm font-medium">Buyer inspection window
+        <label className="block text-sm font-bold">Description<textarea rows={3} className={field} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
+        <label className="block text-sm font-bold">Condition checklist (one per line)<textarea rows={3} className={field} value={condition} onChange={(e) => setCondition(e.target.value)} /></label>
+        <label className="block text-sm font-bold">Buyer inspection window
           <select className={field} value={windowSec} onChange={(e) => setWindowSec(Number(e.target.value))}>
             <option value={60}>60 seconds (demo)</option>
             <option value={120}>2 minutes (demo)</option>
             <option value={172800}>48 hours (real life)</option>
           </select>
         </label>
-        <button className="btn btn-primary w-full" disabled={busy || !title} onClick={submit}>{busy ? <Spinner /> : "📝"} {t("createBtn")}</button>
-        {err && <p className="text-sm text-bad">Reverted: {err}</p>}
+        <button className="btn btn-primary w-full !py-3 text-lg" disabled={busy || !title} onClick={submit}>{busy ? <Spinner /> : "📝"} {t("createBtn")}</button>
+        {err && <p className="text-sm font-bold text-bad">Reverted: {err}</p>}
       </div>
       <div><AiPanel ai={ai} /></div>
     </div>

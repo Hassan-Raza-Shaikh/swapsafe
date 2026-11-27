@@ -14,9 +14,9 @@ export function TxLink({ hash, label = "View on explorer" }: { hash?: string; la
   const { engine } = useApp();
   if (!hash) return null;
   if (engine.mode === "sim")
-    return <span className="text-xs text-muted">tx {short(hash)} (simulated)</span>;
+    return <span className="text-xs font-semibold opacity-60">tx {short(hash)} (simulated)</span>;
   return (
-    <a href={txUrl(hash)} target="_blank" rel="noreferrer" className="text-xs font-medium text-brand underline-offset-2 hover:underline">
+    <a href={txUrl(hash)} target="_blank" rel="noreferrer" className="text-xs font-bold underline decoration-2 underline-offset-2 hover:text-teal">
       {label} ↗
     </a>
   );
@@ -24,22 +24,20 @@ export function TxLink({ hash, label = "View on explorer" }: { hash?: string; la
 
 export function AddrLink({ address, profile = true }: { address: Address; profile?: boolean }) {
   const { engine } = useApp();
-  if (profile) return <Link href={`/profile/${address}`} className="mono text-sm text-brand hover:underline">{short(address)}</Link>;
+  if (profile) return <Link href={`/profile/${address}`} className="mono text-sm font-bold underline decoration-2 underline-offset-2">{short(address)}</Link>;
   if (engine.mode === "sim") return <span className="mono text-sm">{short(address)}</span>;
-  return <a href={addrUrl(address)} target="_blank" rel="noreferrer" className="mono text-sm text-brand hover:underline">{short(address)} ↗</a>;
+  return <a href={addrUrl(address)} target="_blank" rel="noreferrer" className="mono text-sm font-bold underline decoration-2 underline-offset-2">{short(address)} ↗</a>;
 }
 
 export function RiskBadge({ verdict, score, loading }: { verdict?: Verdict; score?: number; loading?: boolean }) {
   const { t } = useApp();
   if (loading || !verdict)
-    return <span className="inline-flex items-center gap-1.5 rounded-full bg-line/60 px-2.5 py-1 text-xs font-semibold text-muted"><span className="pulse-dot h-2 w-2 rounded-full bg-muted" />AI</span>;
-  const cls =
-    verdict === "safe" ? "bg-good/10 text-good ring-good/30" : verdict === "caution" ? "bg-warn/10 text-warn ring-warn/30" : "bg-bad/10 text-bad ring-bad/30";
-  const icon = verdict === "safe" ? "✓" : verdict === "caution" ? "!" : "⚠";
+    return <span className="chip chip-sm bg-canvas"><span className="pulse-dot h-2 w-2 rounded-full bg-ink" />AI checking</span>;
+  const cls = verdict === "safe" ? "bg-mint" : verdict === "caution" ? "bg-mustard" : "bg-tomato";
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${cls}`}>
-      {icon} {t(`risk_${verdict}` as CopyKey)}
-      {typeof score === "number" && <span className="opacity-70">· {score}</span>}
+    <span className={`chip chip-sm ${cls} text-ink`}>
+      {t(`risk_${verdict}` as CopyKey)}
+      {typeof score === "number" && <span className="opacity-60">{score}</span>}
     </span>
   );
 }

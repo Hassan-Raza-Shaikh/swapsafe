@@ -8,6 +8,8 @@ import AiPanel from "./AiPanel";
 import CheatPanel from "./CheatPanel";
 import JuryPanel from "./JuryPanel";
 import Timeline from "./Timeline";
+import HoldButton from "./HoldButton";
+import MoneyFlow from "./MoneyFlow";
 import { AddrLink, avax, emojiFor, pkr, sleep, Spinner, TxLink } from "./ui";
 import { useScam } from "./useScam";
 
@@ -131,8 +133,13 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     await run("pay", () => engine.write("pay", [BigInt(deal.id)], deal.price));
   };
 
-  if (notFound) return <p className="card p-6">This deal does not exist. <Link className="text-brand underline" href="/">{t("backToListings")}</Link></p>;
-  if (!deal) return <div className="flex items-center gap-2 text-muted"><Spinner /> Loading deal from Avalanche…</div>;
+  if (notFound)
+    return (
+      <p className="card card-blush p-6 font-bold">
+        This deal does not exist. <Link className="underline" href="/">{t("backToListings")}</Link>
+      </p>
+    );
+  if (!deal) return <div className="flex items-center gap-2 font-semibold"><Spinner /> Loading deal from Avalanche…</div>;
 
   const deadline = deal.shippedAt + deal.inspectWindow;
   const left = Math.max(0, deadline - now);
@@ -140,24 +147,35 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
   const escrowed = deal.state === State.Paid || deal.state === State.Shipped || deal.state === State.Disputed;
   const showJury = deal.state === State.Disputed || votes.some(Boolean) || deal.state === State.Refunded;
   const lowBalance = balance !== null && balance < deal.price + BigInt("5000000000000000");
+  const scammy = ai?.verdict === "likely_scam";
 
   const actionCard = (
-    <div className="card space-y-3 p-4">
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-muted">Status</span>
-        <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-card">{t(STATE_KEYS[deal.state])}</span>
+    <div className="card card-canvas space-y-4 p-5">
+      <div className="flex items-center justify-between gap-3">
+        <span className="anton text-2xl">{isBuyer ? t("yourDeal") : "Deal"}</span>
+        <span className="chip chip-sm bg-ink text-blush">{t(STATE_KEYS[deal.state])}</span>
       </div>
+      <MoneyFlow state={deal.state} price={deal.price} />
 
       {deal.state === State.Listed && !isSeller && (
         <>
-          {ai?.verdict === "likely_scam" && (
-            <p className="rounded-xl bg-bad/10 p-3 text-sm text-bad">The AI thinks this is a scam. With SwapSafe you would still be protected, because the money stays in escrow, but most people should walk away here.</p>
+          {scammy && (
+            <p className="rounded-2xl border-[3px] border-ink bg-tomato p-3 text-[15px] font-bold">
+              The AI thinks this is a scam. Even here SwapSafe protects you, because the money only moves when you confirm. But most people should walk away.
+            </p>
           )}
-          <button className={`btn w-full text-base ${ai?.verdict === "likely_scam" ? "btn-ghost" : "btn-primary"}`} onClick={pay} disabled={!!busy || funding}>
-            {busy === "pay" || funding ? <Spinner /> : "🔒"} {t("payBtn")} · {avax(deal.price)}
-          </button>
-          <p className="text-xs text-muted">{t("payHint")}</p>
-          {address && lowBalance && <button className="text-xs text-brand underline" onClick={() => getStarted()}>Top up test AVAX</button>}
+          <HoldButton
+            tone={scammy ? "ink" : "teal"}
+            eyebrow={t("holdToPay")}
+            label={`${avax(deal.price)} → escrow`}
+            busy={busy === "pay" || funding}
+            disabled={!!busy}
+            onConfirm={pay}
+            hint={t("payHint")}
+          />
+          {address && lowBalance && (
+            <button className="text-xs font-bold underline" onClick={() => getStarted()}>Wallet low? Top up test AVAX</button>
+          )}
         </>
       )}
       {deal.state === State.Listed && isSeller && (
@@ -165,98 +183,135 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
       )}
 
       {deal.state === State.Paid && (
-        <div className="rounded-xl bg-brand/10 p-3 text-sm">
-          <div className="font-semibold">🔒 {avax(deal.price)} {t("sentToEscrow")}</div>
-          <div className="mt-1 flex items-center gap-2 text-muted"><Spinner /> {t("packing")}</div>
+        <div className="flex items-center gap-3 rounded-2xl border-[3px] border-ink bg-blush p-3 font-bold">
+          <Spinner /> {t("packing")}
         </div>
       )}
 
       {deal.state === State.Shipped && (
         <>
-          <div className="rounded-xl bg-brand/10 p-3">
-            <div className="text-xs text-muted">{t("timeLeft")}</div>
-            <div className={`display text-3xl font-bold ${left < 15 ? "text-bad" : ""}`}>{`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}</div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-brand transition-all" style={{ width: `${(left / Math.max(1, deal.inspectWindow)) * 100}%` }} /></div>
+          <div className={`rounded-2xl border-[3px] border-ink p-3 ${left < 20 ? "bg-tomato" : "bg-mustard"}`}>
+            <div className="eyebrow">{t("timeLeft")}</div>
+            <div className="anton text-5xl leading-none">{`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}</div>
+            <div className="mt-2 h-3 overflow-hidden rounded-full border-2 border-ink bg-canvas">
+              <div className="h-full bg-ink transition-all duration-1000" style={{ width: `${(left / Math.max(1, deal.inspectWindow)) * 100}%` }} />
+            </div>
+            <p className="mt-2 text-[13px] font-bold">If you do nothing, the contract pays the seller when this hits zero.</p>
           </div>
           {isBuyer && left > 0 && (
             <>
               <button className="btn btn-primary w-full" disabled={!!busy} onClick={() => run("accept", () => engine.write("accept", [BigInt(deal.id)]))}>
                 {busy === "accept" ? <Spinner /> : "✅"} {t("acceptBtn")}
               </button>
-              <div className="rounded-xl border border-bad/30 p-3">
-                <textarea className="w-full resize-none rounded-lg border border-line bg-card p-2 text-sm" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
-                <button className="btn btn-bad mt-2 w-full text-base" disabled={!!busy || !reason.trim()} onClick={() => run("dispute", () => engine.write("dispute", [BigInt(deal.id), reason.trim()]))}>
-                  {busy === "dispute" ? <Spinner /> : "🧱"} {t("disputeBtn")}
-                </button>
+              <div className="rounded-2xl border-[3px] border-ink bg-blush p-3">
+                <label className="eyebrow mb-1 block" htmlFor="reason">What's wrong?</label>
+                <textarea id="reason" className="field resize-none" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
+                <div className="mt-3">
+                  <HoldButton
+                    tone="tomato"
+                    eyebrow={t("holdToDispute")}
+                    label={t("disputeBtn")}
+                    busy={busy === "dispute"}
+                    disabled={!!busy || !reason.trim()}
+                    onConfirm={() => run("dispute", () => engine.write("dispute", [BigInt(deal.id), reason.trim()]))}
+                  />
+                </div>
               </div>
             </>
           )}
           {left === 0 && (
             <>
-              <p className="text-sm text-muted">{t("windowOver")}</p>
+              <p className="text-[15px] font-semibold">{t("windowOver")}</p>
               <button className="btn btn-ghost w-full" disabled={!!busy} onClick={() => run("claim", () => engine.write("claimAfterTimeout", [BigInt(deal.id)]))}>{t("releaseNow")}</button>
             </>
           )}
         </>
       )}
 
-      {deal.state === State.Disputed && <div className="flex items-center gap-2 rounded-xl bg-warn/10 p-3 text-sm text-warn"><Spinner /> {t("juryWorking")}</div>}
-      {deal.state === State.Refunded && <div className="pop rounded-xl bg-good/15 p-3 font-semibold text-good">💸 {t("refundedBanner")}</div>}
-      {deal.state === State.Released && <div className="rounded-xl bg-good/10 p-3 font-semibold text-good">✅ {t("releasedBanner")}</div>}
+      {deal.state === State.Disputed && (
+        <div className="flex items-center gap-3 rounded-2xl border-[3px] border-ink bg-mustard p-3 font-bold"><Spinner /> {t("juryWorking")}</div>
+      )}
+      {deal.state === State.Refunded && <div className="pop rounded-2xl border-[3px] border-ink bg-mint p-4 text-lg font-bold">💸 {t("refundedBanner")}</div>}
+      {deal.state === State.Released && <div className="rounded-2xl border-[3px] border-ink bg-mint p-4 font-bold">✅ {t("releasedBanner")}</div>}
 
-      {lastTx && <div className="flex justify-between text-xs"><span className="text-muted">Your last transaction</span><TxLink hash={lastTx} /></div>}
+      {lastTx && (
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+          <span className="opacity-70">Your last transaction</span>
+          <TxLink hash={lastTx} />
+        </div>
+      )}
       {error && (
-        <div className="shake rounded-xl border border-bad/40 bg-bad/10 p-3 text-sm text-bad">
-          <b>Reverted:</b> {error.msg} <TxLink hash={error.hash} />
+        <div className="shake rounded-2xl border-[3px] border-ink bg-tomato p-3 text-sm font-bold">
+          Blocked: {error.msg} <TxLink hash={error.hash} />
         </div>
       )}
     </div>
   );
 
   const details = (
-    <div className="card overflow-hidden">
-      <div className="grid h-40 place-items-center bg-gradient-to-br from-line/40 to-line/80 text-7xl">{emojiFor(deal.title, deal.terms.emoji)}</div>
-      <div className="space-y-3 p-5">
-        <h1 className="display text-2xl font-bold leading-tight">{deal.title}</h1>
-        <div className="flex flex-wrap items-baseline gap-x-3">
-          {deal.terms.pricePKR ? <span className="display text-2xl font-bold">{pkr(deal.terms.pricePKR)}</span> : null}
-          <span className="text-sm text-muted">{avax(deal.price)} on Fuji testnet</span>
+    <div className="card card-blush overflow-hidden p-5 sm:p-6">
+      <div className="stripes pointer-events-none absolute inset-0 opacity-60" />
+      <div className="relative">
+        <div className="flex items-end gap-3">
+          <div className="grid h-28 w-28 place-items-center rounded-2xl border-[3px] border-ink bg-white text-7xl">{emojiFor(deal.title, deal.terms.emoji)}</div>
+          <span className="num text-4xl">{String(deal.id + 1).padStart(2, "0")}</span>
+          {scammy && <span className="stamp ml-auto bg-tomato">{t("risk_likely_scam")}</span>}
         </div>
-        {deal.terms.description && <p className="text-sm leading-relaxed">{deal.terms.description}</p>}
+        <h1 className="anton mt-5 text-[clamp(2.2rem,6vw,3.4rem)] leading-[.92]">{deal.title}</h1>
+        <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
+          {deal.terms.pricePKR ? <span className="anton text-4xl">{pkr(deal.terms.pricePKR)}</span> : null}
+          <span className="text-sm font-bold opacity-70">{avax(deal.price)} test money in escrow</span>
+        </div>
+        {deal.terms.description && <p className="mt-3 text-[16px] font-semibold leading-relaxed">{deal.terms.description}</p>}
         {deal.terms.condition.length > 0 && (
-          <div>
-            <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">{t("conditionTitle")}</div>
-            <ul className="space-y-1 text-sm">{deal.terms.condition.map((c, i) => <li key={i}>☑️ {c}</li>)}</ul>
+          <div className="mt-4">
+            <div className="eyebrow mb-2">{t("conditionTitle")}</div>
+            <div className="flex flex-wrap gap-2">{deal.terms.condition.map((c, i) => <span key={i} className="chip chip-sm normal-case">☑ {c}</span>)}</div>
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
-          <span className="text-muted">{t("sellerProfile")}:</span>
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t-[3px] border-ink pt-4 text-sm font-semibold">
+          <span>{t("sellerProfile")}:</span>
           <AddrLink address={deal.seller} />
           {rep && (
-            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${rep.disputesLost > 0 ? "bg-bad/10 text-bad" : rep.completed >= 3 ? "bg-good/10 text-good" : "bg-line text-muted"}`}>
+            <span className={`chip chip-sm ${rep.disputesLost > 0 ? "bg-tomato" : rep.completed >= 3 ? "bg-mint" : "bg-canvas"}`}>
               {rep.disputesLost > 0 ? t("flagged") : rep.completed >= 3 ? t("trusted") : t("newSeller")} · {rep.completed} done · {rep.disputesLost} lost
             </span>
           )}
-          {deal.buyer !== ZERO && <><span className="text-muted">Buyer:</span><AddrLink address={deal.buyer} />{isBuyer && <span className="text-xs text-brand">({t("yourDeal")})</span>}</>}
+          {deal.buyer !== ZERO && (
+            <>
+              <span className="ml-2">Buyer:</span>
+              <AddrLink address={deal.buyer} />
+              {isBuyer && <span className="chip chip-sm bg-teal text-canvas">you</span>}
+            </>
+          )}
         </div>
       </div>
     </div>
   );
 
+  const jury = showJury && jurors.length > 0 ? <JuryPanel deal={deal} jurors={jurors} votes={votes} reason={disputedReason} /> : null;
+  const timeline = <Timeline events={[...events, ...extra].sort((a, b) => (a.time ?? 9e12) - (b.time ?? 9e12))} />;
+  const cheat = escrowed ? (
+    <CheatPanel deal={deal} onResult={(r) => setExtra((x) => [...x, { kind: "Reverted", detail: r.reason, tx: r.hash, time: Math.floor(Date.now() / 1000) }])} />
+  ) : null;
+
   return (
-    <div className="space-y-4">
-      <Link href="/" className="text-sm text-muted hover:text-ink">← {t("backToListings")}</Link>
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <div className="space-y-4">
-          {juryFocus && showJury && jurors.length > 0 ? <JuryPanel deal={deal} jurors={jurors} votes={votes} reason={disputedReason} /> : details}
-          <div className="md:hidden">{actionCard}</div>
-          {!juryFocus && showJury && jurors.length > 0 && <JuryPanel deal={deal} jurors={jurors} votes={votes} reason={disputedReason} />}
-          <Timeline events={[...events, ...extra].sort((a, b) => (a.time ?? 9e12) - (b.time ?? 9e12))} />
+    <div className="space-y-5">
+      <Link href="/" className="btn btn-ghost !py-1.5 text-sm">← {t("backToListings")}</Link>
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="space-y-6">
+          {juryFocus && jury ? jury : details}
+          <div className="space-y-6 md:hidden">
+            {actionCard}
+            {cheat}
+          </div>
+          {!juryFocus && jury}
+          {timeline}
         </div>
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div className="hidden md:block">{actionCard}</div>
           <AiPanel ai={ai} />
-          {escrowed && <CheatPanel deal={deal} onResult={(r) => setExtra((x) => [...x, { kind: "Reverted", detail: r.reason, tx: r.hash, time: Math.floor(Date.now() / 1000) }])} />}
+          <div className="hidden md:block">{cheat}</div>
         </div>
       </div>
     </div>

@@ -8,6 +8,7 @@ import SimBanner from "@/components/SimBanner";
 import Ticker from "@/components/Ticker";
 import Footer from "@/components/Footer";
 import Autopilot from "@/components/Autopilot";
+import FundBanner from "@/components/FundBanner";
 
 const body = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-body" });
 const display = Anton({ subsets: ["latin"], variable: "--font-display", weight: "400" });
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Ticker />
           <Header />
           <SimBanner />
+          <FundBanner />
           <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-36 pt-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_330px] lg:pb-16">
             <main className="min-w-0">{children}</main>
             <Guide />

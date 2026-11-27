@@ -14,7 +14,7 @@ import { useDemoTargets } from "@/components/Guide";
 const STEP_FILLS = ["card-teal", "card-blush", "card-canvas", "card-ink"];
 
 export default function Home() {
-  const { t, engine, getStarted, funding, fundError, address, progress, connectCore } = useApp();
+  const { t, engine, getStarted, funding, address, progress, connectCore } = useApp();
   const [deals, setDeals] = useState<DealView[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [coreErr, setCoreErr] = useState<string | null>(null);
@@ -70,7 +70,6 @@ export default function Home() {
             </div>
             <p className="mt-3 max-w-md text-[15px] font-bold opacity-80">{t("tryHint")}</p>
             {coreErr && <p className="mt-2 text-sm font-bold text-bad">{coreErr}</p>}
-            {fundError && <p className="mt-2 text-sm font-bold text-bad">Funding failed: {fundError}</p>}
           <div className="card card-ink mt-7 overflow-hidden p-5 sm:p-6">
             <div className="dots pointer-events-none absolute inset-0 opacity-20" />
             <div className="relative">

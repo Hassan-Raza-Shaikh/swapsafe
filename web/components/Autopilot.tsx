@@ -11,7 +11,7 @@ import { useDemoTargets } from "./Guide";
  * in-deal actions live in DealScreen and CheatPanel, gated on `autopilot`.
  */
 export default function Autopilot() {
-  const { autopilot, setAutopilot, progress, getStarted, funding, t } = useApp();
+  const { autopilot, setAutopilot, progress, getStarted, funding, fundError, t } = useApp();
   const { scam, legit } = useDemoTargets();
   const router = useRouter();
   const path = usePathname();
@@ -40,6 +40,10 @@ export default function Autopilot() {
     const id = setTimeout(() => router.push(to!), wait);
     return () => clearTimeout(id);
   }, [autopilot, progress, scam, legit, path, funding, getStarted, router]);
+
+  useEffect(() => {
+    if (autopilot && fundError) setAutopilot(false); // the funding banner takes over
+  }, [autopilot, fundError, setAutopilot]);
 
   useEffect(() => {
     if (autopilot && progress.resolved) {

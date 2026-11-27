@@ -23,7 +23,7 @@ import {
   type WriteFn,
 } from "../types";
 
-export const publicClient = createPublicClient({ chain, transport: http(RPC_URL, { batch: true }) });
+export const publicClient = createPublicClient({ chain, transport: http(RPC_URL, { retryCount: 3 }) });
 
 export type Signer = { wallet: WalletClient; account: Account | Address };
 
@@ -57,50 +57,92 @@ function toView(id: number, r: RawDeal): DealView {
   };
 }
 
-// ---- event log cache (scanned once, then only new blocks) ----
-type Decoded = { name: string; args: Record<string, unknown>; log: Log };
-const CHUNK = BigInt("2000");
-let scannedTo: bigint | null = null;
-let decoded: Decoded[] = [];
-let scanning: Promise<void> | null = null;
-const blockTimes = new Map<bigint, number>();
+// ---- event logs ----
+// The public Fuji RPC only allows 100 blocks per eth_getLogs, so history comes from
+// the Routescan (Snowtrace) indexer and the newest blocks from the RPC, merged by tx.
+type Decoded = { name: string; args: Record<string, unknown>; tx: Hex; block: bigint; logIndex: number; time?: number };
+const SPAN = BigInt("100");
+const INDEXER = process.env.NEXT_PUBLIC_LOGS_API || "https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api";
+type DealCache = { logs: Map<string, Decoded>; rpcFrom: bigint | null; indexerAt: number; busy: Promise<void> | null };
+const caches = new Map<number, DealCache>();
 
-async function scan() {
-  const latest = await publicClient.getBlockNumber();
-  let from: bigint;
-  if (scannedTo === null) {
-    const floor = latest > BigInt("40000") ? latest - BigInt("40000") : BigInt("0"); // ~22h of Fuji blocks
-    from = DEPLOY_BLOCK > floor ? DEPLOY_BLOCK : floor;
-  } else from = scannedTo + BigInt("1");
-  if (from > latest) return;
-  const ranges: [bigint, bigint][] = [];
-  for (let s = from; s <= latest; s += CHUNK) ranges.push([s, s + CHUNK - BigInt("1") > latest ? latest : s + CHUNK - BigInt("1")]);
-  const out: Decoded[] = [];
-  for (let i = 0; i < ranges.length; i += 6) {
-    const batch = await Promise.all(
-      ranges.slice(i, i + 6).map(([a, b]) =>
-        publicClient.getLogs({ address: SWAPSAFE_ADDRESS, fromBlock: a, toBlock: b }).catch(() => [] as Log[]),
-      ),
-    );
-    for (const logs of batch)
-      for (const log of logs) {
-        try {
-          const ev = decodeEventLog({ abi: swapSafeAbi, data: log.data, topics: log.topics });
-          out.push({ name: ev.eventName, args: ev.args as unknown as Record<string, unknown>, log });
-        } catch {
-          /* not ours */
-        }
-      }
+const topicFor = (id: number) => `0x${BigInt(id).toString(16).padStart(64, "0")}` as Hex;
+
+function add(c: DealCache, raw: { data: Hex; topics: Hex[]; blockNumber: bigint; transactionHash: Hex; logIndex: number; time?: number }) {
+  try {
+    const ev = decodeEventLog({ abi: swapSafeAbi, data: raw.data, topics: raw.topics as [Hex, ...Hex[]] });
+    const key = `${raw.transactionHash}:${ev.eventName}`;
+    const prev = c.logs.get(key);
+    c.logs.set(key, {
+      name: ev.eventName,
+      args: ev.args as unknown as Record<string, unknown>,
+      tx: raw.transactionHash,
+      block: raw.blockNumber,
+      logIndex: raw.logIndex,
+      time: raw.time ?? prev?.time,
+    });
+  } catch {
+    /* not a SwapSafe event */
   }
-  decoded = decoded.concat(out);
-  scannedTo = latest;
 }
 
-async function ensureScanned() {
-  if (!scanning) scanning = scan().finally(() => (scanning = null));
-  return scanning;
+async function fromIndexer(c: DealCache, id: number) {
+  if (Date.now() - c.indexerAt < 8000) return;
+  c.indexerAt = Date.now();
+  try {
+    const u = `${INDEXER}?module=logs&action=getLogs&address=${SWAPSAFE_ADDRESS}&fromBlock=${DEPLOY_BLOCK.toString()}&toBlock=latest&topic1=${topicFor(id)}&page=1&offset=200`;
+    const j = await fetch(u).then((r) => r.json());
+    if (!Array.isArray(j.result)) return;
+    for (const l of j.result)
+      add(c, {
+        data: l.data,
+        topics: l.topics.filter(Boolean),
+        blockNumber: BigInt(l.blockNumber),
+        transactionHash: l.transactionHash,
+        logIndex: parseInt(l.logIndex || "0x0", 16) || 0,
+        time: parseInt(l.timeStamp, 16),
+      });
+  } catch {
+    /* indexer down: RPC window still works */
+  }
 }
 
+async function fromRpc(c: DealCache, id: number) {
+  const latest = await publicClient.getBlockNumber();
+  let from = c.rpcFrom ?? (latest > BigInt("499") ? latest - BigInt("499") : BigInt("0"));
+  if (DEPLOY_BLOCK > from) from = DEPLOY_BLOCK;
+  if (latest - from > BigInt("1000")) from = latest - BigInt("999"); // older blocks come from the indexer
+  const ranges: [bigint, bigint][] = [];
+  for (let st = from; st <= latest; st += SPAN) ranges.push([st, st + SPAN - BigInt("1") > latest ? latest : st + SPAN - BigInt("1")]);
+  const res = await Promise.all(
+    ranges.map(([a, b]) =>
+      publicClient
+        .request({
+          method: "eth_getLogs",
+          params: [{ address: SWAPSAFE_ADDRESS, fromBlock: `0x${a.toString(16)}`, toBlock: `0x${b.toString(16)}`, topics: [null, topicFor(id)] }],
+        } as never)
+        .then((x) => x as unknown as { data: Hex; topics: Hex[]; blockNumber: Hex; transactionHash: Hex; logIndex: Hex }[])
+        .catch(() => null),
+    ),
+  );
+  let ok = true;
+  res.forEach((logs) => {
+    if (!logs) return (ok = false);
+    for (const l of logs) add(c, { data: l.data, topics: l.topics, blockNumber: BigInt(l.blockNumber), transactionHash: l.transactionHash, logIndex: Number(l.logIndex) });
+  });
+  if (ok) c.rpcFrom = latest + BigInt("1");
+}
+
+async function dealLogs(id: number) {
+  let c = caches.get(id);
+  if (!c) caches.set(id, (c = { logs: new Map(), rpcFrom: null, indexerAt: 0, busy: null }));
+  const cc = c;
+  if (!cc.busy) cc.busy = Promise.all([fromIndexer(cc, id), fromRpc(cc, id).catch(() => {})]).then(() => {}).finally(() => (cc.busy = null));
+  await cc.busy;
+  return [...cc.logs.values()];
+}
+
+const blockTimes = new Map<bigint, number>();
 async function blockTime(n: bigint) {
   if (blockTimes.has(n)) return blockTimes.get(n)!;
   const b = await publicClient.getBlock({ blockNumber: n });
@@ -167,13 +209,11 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine {
     },
 
     async timeline(id) {
-      await ensureScanned();
-      const mine = decoded.filter((d) => d.args.dealId !== undefined && Number(d.args.dealId) === id);
+      const mine = await dealLogs(id);
       const evs: TLEvent[] = [];
       for (const d of mine) {
         const a = d.args;
-        const block = d.log.blockNumber ?? undefined;
-        const e: TLEvent = { kind: (d.name === "DealCreated" ? "Created" : d.name === "DealCancelled" ? "Cancelled" : d.name) as TLKind, tx: d.log.transactionHash ?? undefined, block };
+        const e: TLEvent = { kind: (d.name === "DealCreated" ? "Created" : d.name === "DealCancelled" ? "Cancelled" : d.name) as TLKind, tx: d.tx, block: d.block, time: d.time };
         if (d.name === "Paid") (e.actor = a.buyer as Address), (e.amount = a.amount as bigint);
         if (d.name === "Shipped") e.detail = String(a.note ?? "");
         if (d.name === "Disputed") e.detail = String(a.reason ?? "");
@@ -181,10 +221,10 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine {
         if (d.name === "Released") (e.byTimeout = Boolean(a.byTimeout)), (e.amount = a.amount as bigint);
         if (d.name === "Refunded") e.amount = a.amount as bigint;
         if (d.name === "DealCreated") (e.actor = a.seller as Address), (e.amount = a.price as bigint);
-        evs.push(e);
+        if (["Created", "Cancelled", "Paid", "Shipped", "Released", "Disputed", "Voted", "Refunded"].includes(e.kind)) evs.push(e);
       }
-      evs.sort((x, y) => Number((x.block ?? BigInt(0)) - (y.block ?? BigInt(0))));
-      await Promise.all(evs.map(async (e) => (e.time = e.block ? await blockTime(e.block).catch(() => undefined) : undefined)));
+      evs.sort((x, y) => (x.block === y.block ? 0 : (x.block ?? BigInt(0)) < (y.block ?? BigInt(0)) ? -1 : 1));
+      await Promise.all(evs.map(async (e) => (e.time ??= e.block ? await blockTime(e.block).catch(() => undefined) : undefined)));
       return evs;
     },
 

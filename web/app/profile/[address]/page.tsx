@@ -8,7 +8,7 @@ import DealCard from "@/components/DealCard";
 import { AddrLink } from "@/components/ui";
 
 export default function Profile({ params }: { params: { address: Address } }) {
-  const { t, engine } = useApp();
+  const { t, engine, address: me, balance } = useApp();
   const [rep, setRep] = useState<Rep | null>(null);
   const [deals, setDeals] = useState<DealView[]>([]);
   const a = params.address;
@@ -26,6 +26,11 @@ export default function Profile({ params }: { params: { address: Address } }) {
           <h1 className="mono break-all text-base font-bold">{a}</h1>
           <AddrLink address={a} profile={false} />
         </div>
+        {me && me.toLowerCase() === a.toLowerCase() && (
+          <p className="mt-3 rounded-2xl border-[3px] border-ink bg-blush p-3 text-sm font-bold">
+            This is your test wallet. Its key lives only in this browser{balance !== null ? `, balance ${(Number(balance) / 1e18).toFixed(3)} AVAX` : ""}.
+          </p>
+        )}
         {badge && <div className="mt-4"><span className={`stamp ${rep!.disputesLost > 0 ? "bg-tomato" : rep!.completed >= 3 ? "bg-mint" : "bg-blush"}`}>{badge}</span></div>}
         <div className="mt-5 grid grid-cols-3 gap-3">
           {([["completed", rep?.completed], ["disputesWon", rep?.disputesWon], ["disputesLost", rep?.disputesLost]] as const).map(([k, v]) => (

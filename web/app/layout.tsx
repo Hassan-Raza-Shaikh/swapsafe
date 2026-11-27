@@ -15,7 +15,13 @@ export const metadata: Metadata = {
   title: "SwapSafe: buy from strangers without getting scammed",
   description:
     "Escrow link for any OLX, Facebook or WhatsApp deal. Money locked in an Avalanche smart contract, AI scam check, random-juror disputes.",
+  openGraph: {
+    title: "SwapSafe: buy from strangers without getting scammed",
+    description: "Try the 60-second demo: AI flags the fake PS5, your money waits in escrow, a random jury refunds the brick.",
+  },
 };
+
+export const viewport = { themeColor: "#004250" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

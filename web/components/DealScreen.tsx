@@ -12,6 +12,7 @@ import JuryPanel from "./JuryPanel";
 import Timeline from "./Timeline";
 import HoldButton from "./HoldButton";
 import MoneyFlow from "./MoneyFlow";
+import Recap from "./Recap";
 import { AddrLink, avax, emojiFor, pkr, sleep, Spinner, TxLink } from "./ui";
 import { useScam } from "./useScam";
 
@@ -297,27 +298,32 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
   );
 
   const jury = showJury && jurors.length > 0 ? <JuryPanel deal={deal} jurors={jurors} votes={votes} reason={disputedReason} /> : null;
-  const timeline = <Timeline events={[...events, ...extra].sort((a, b) => (a.time ?? 9e12) - (b.time ?? 9e12))} />;
+  const timeline = <Timeline events={[...events, ...extra]} />;
   const cheat = escrowed ? (
     <CheatPanel deal={deal} onResult={(r) => setExtra((x) => [...x, { kind: "Reverted", detail: r.reason, tx: r.hash, time: Math.floor(Date.now() / 1000) }])} />
   ) : null;
+
+  const recap = isBuyer && (deal.state === State.Refunded || deal.state === State.Released) ? <Recap deal={deal} events={events} /> : null;
 
   return (
     <div className="space-y-5">
       <Link href="/" className="btn btn-ghost !py-1.5 text-sm">← {t("backToListings")}</Link>
       <div className="grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="space-y-6">
+          {recap && <div className="md:hidden">{recap}</div>}
           {juryFocus && jury ? jury : details}
           <div className="space-y-6 md:hidden">
             {actionCard}
+            <AiPanel ai={ai} />
             {cheat}
           </div>
           {!juryFocus && jury}
           {timeline}
         </div>
         <div className="space-y-6">
+          {recap && <div className="hidden md:block">{recap}</div>}
           <div className="hidden md:block">{actionCard}</div>
-          <AiPanel ai={ai} />
+          <div className="hidden md:block"><AiPanel ai={ai} /></div>
           <div className="hidden md:block">{cheat}</div>
         </div>
       </div>

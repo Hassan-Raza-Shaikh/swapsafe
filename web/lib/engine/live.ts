@@ -183,6 +183,7 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine {
         if (d.name === "DealCreated") (e.actor = a.seller as Address), (e.amount = a.price as bigint);
         evs.push(e);
       }
+      evs.sort((x, y) => Number((x.block ?? BigInt(0)) - (y.block ?? BigInt(0))));
       await Promise.all(evs.map(async (e) => (e.time = e.block ? await blockTime(e.block).catch(() => undefined) : undefined)));
       return evs;
     },

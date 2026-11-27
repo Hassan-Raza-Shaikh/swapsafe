@@ -21,6 +21,12 @@ export default function JuryPanel({ deal, jurors, votes, reason }: { deal: DealV
         </div>
         {reason && <p className="mt-3 rounded-2xl border-[3px] border-canvas/40 bg-canvas/10 p-3 font-semibold">Buyer says: “{reason}”</p>}
         <p className="mt-2 text-[13px] font-semibold text-canvas/75">{t("disputeHint")}</p>
+        <details className="mt-2 text-[13px] font-semibold text-canvas/80">
+          <summary className="cursor-pointer font-bold text-blush">How are jurors picked?</summary>
+          <p className="mt-1">
+            Anyone can stake 0.01 AVAX to join the juror pool. When a dispute opens, the contract picks 3 of them at random and skips the buyer and seller. Jurors who vote with the majority share a small fee, so honest votes pay. Today the randomness comes from the block hash; Chainlink VRF is next on the roadmap.
+          </p>
+        </details>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {jurors.map((j, i) => {
             const v = votes[i] || 0;

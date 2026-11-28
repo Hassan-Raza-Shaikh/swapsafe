@@ -363,7 +363,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     <CheatPanel deal={deal} auto={autopilot && isBuyer && deal.state === State.Shipped && !progress.cheated} onResult={(r) => setExtra((x) => [...x, { kind: "Reverted", detail: r.reason, tx: r.hash, time: Math.floor(Date.now() / 1000) }])} />
   ) : null;
 
-  const recap = isBuyer && (deal.state === State.Refunded || deal.state === State.Released) ? <Recap deal={deal} events={events} /> : null;
+  const recap = isBuyer && (deal.state === State.Refunded || deal.state === State.Released) ? <Recap deal={deal} events={[...events, ...extra]} /> : null;
 
   return (
     <div className="space-y-5">

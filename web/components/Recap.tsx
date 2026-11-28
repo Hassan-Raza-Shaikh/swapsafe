@@ -7,12 +7,13 @@ import { TxLink } from "./ui";
 
 /** End-of-demo card: what the judge just did, each step with its transaction. */
 export default function Recap({ deal, events }: { deal: DealView; events: TLEvent[] }) {
-  const { t, engine } = useApp();
+  const { t, engine, theme, setTheme, resetProgress, setAutopilot } = useApp();
   const refunded = deal.state === State.Refunded;
   const pick = (k: TLEvent["kind"]) => events.find((e) => e.kind === k);
   const rows: [string, TLEvent | undefined][] = [
     ["You paid the contract, not the seller", pick("Paid")],
     ["Seller shipped, your inspection timer started", pick("Shipped")],
+    ...(pick("Reverted") ? ([["The seller tried to grab the money early. The contract refused", pick("Reverted")]] as [string, TLEvent | undefined][]) : []),
     ...(pick("Disputed")
       ? ([
           ["You opened a dispute", pick("Disputed")],
@@ -42,6 +43,16 @@ export default function Recap({ deal, events }: { deal: DealView; events: TLEven
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href={`/profile/${deal.seller}`} className="btn btn-blush text-sm">See the seller's record</Link>
           <Link href="/#listings" className="btn btn-ghost text-sm">Try another deal</Link>
+          <button
+            className="btn btn-ghost text-sm"
+            onClick={() => {
+              setTheme(theme === "funny" ? "serious" : "funny");
+              resetProgress();
+              setAutopilot(true);
+            }}
+          >
+            ▶ {theme === "funny" ? "Replay in serious mode" : "Replay in fun mode (Pakka Deal)"}
+          </button>
         </div>
       </div>
     </div>

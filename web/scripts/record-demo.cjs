@@ -15,7 +15,7 @@ const [url = "http://localhost:3000", out = "swapsafe-demo.mp4"] = process.argv.
 const phone = process.argv.includes("--phone");
 const funny = process.argv.includes("--funny");
 const dir = mkdtempSync(join(tmpdir(), "swapsafe-rec-"));
-const size = phone ? { width: 390, height: 844 } : { width: 1280, height: 800 };
+const size = phone ? { width: 390, height: 664 } : { width: 1280, height: 800 };
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({

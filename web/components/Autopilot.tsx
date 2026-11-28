@@ -58,7 +58,7 @@ export default function Autopilot() {
   if (!autopilot) return null;
   const cur = STEPS.find((s) => !progress[s]);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[84px] z-50 flex justify-center px-3 lg:bottom-6" role="status" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 top-[74px] z-50 flex justify-center px-3 lg:top-auto lg:bottom-6" role="status" aria-live="polite">
       <div className="pop pointer-events-auto flex max-w-xl items-center gap-3 rounded-full border-[3px] border-ink bg-ink py-1.5 pl-2 pr-1.5 text-canvas shadow-hard-sm">
         <span className="chip chip-sm shrink-0 bg-mustard text-ink">
           <span className="live-dot" style={{ background: "rgb(var(--tomato))" }} /> Autopilot

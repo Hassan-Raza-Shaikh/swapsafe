@@ -341,6 +341,9 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
               {rep.disputesLost > 0 ? t("flagged") : rep.completed >= 3 && !freshAccount ? t("trusted") : t("newSeller")} · {rep.completed} done · {rep.disputesLost} lost
             </span>
           )}
+          {rep && rep.disputesLost > 0 && (engine.mode === "sim" || (SELLER_BOT && lc(deal.seller) === lc(SELLER_BOT))) && (
+            <span className="w-full text-xs font-semibold opacity-80">This is our demo seller bot. Every judge who disputes a brick adds a lost dispute to its record, on-chain and permanent.</span>
+          )}
           {freshAccount && <span className="chip chip-sm bg-mustard">Listing account {deal.terms.sellerAgeDays === 0 ? "made today" : `${deal.terms.sellerAgeDays} day old`}</span>}
           {deal.buyer !== ZERO && (
             <>

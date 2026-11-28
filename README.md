@@ -13,7 +13,7 @@ Send a SwapSafe link in any Discord, Facebook or WhatsApp deal for a gift card, 
 | | |
 |---|---|
 | **Live demo** | https://swapsafe-delta.vercel.app (no wallet needed: click "Try it in 60 seconds") |
-| **Demo video (2 min)** | `VIDEO_URL_TBD` |
+| **Demo video (81 s, real Fuji run)** | [media/swapsafe-demo-fuji-digital.mp4](media/swapsafe-demo-fuji-digital.mp4) ("Play it for me" autopilot, recorded 28 Nov) |
 | **SwapSafe contract (Fuji)** | `0x3CD563eD28222c49512792E59A6814e05c5b221d` · [view on explorer](https://testnet.snowtrace.io/address/0x3CD563eD28222c49512792E59A6814e05c5b221d) |
 | **Faucet contract (Fuji)** | `0x6d04c8853234137de229698e326aecA917a3a273` · [view on explorer](https://testnet.snowtrace.io/address/0x6d04c8853234137de229698e326aecA917a3a273) |
 | **Network** | Avalanche Fuji C-Chain, chainId `43113` |

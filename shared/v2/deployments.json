@@ -1,0 +1,20 @@
+{
+  "Faucet": "0x6d04c8853234137de229698e326aecA917a3a273",
+  "SwapSafe": "0x9c8854A9D5081aBA19c593b484964Af55fEb53CB",
+  "SwapSafeV1": "0x3CD563eD28222c49512792E59A6814e05c5b221d",
+  "chainId": 43113,
+  "deployBlock": 61756065,
+  "deployer": "0xAB530Fd5a5c67F248b59B2200de1894627bDa3Df",
+  "dripAmount": "50000000000000000",
+  "explorer": "https://testnet.snowtrace.io",
+  "jurorBots": [
+    "0xAEA22501E9AAC3f27304B10D43F40cC2C09A999e",
+    "0x86646Dc9FAfA264A7bF265a70F4D37D4A7Adf8Ad",
+    "0x661c6b588a4dBc99b6E23b37CFE3E4A520Cb0537"
+  ],
+  "network": "fuji",
+  "placeholder": false,
+  "sellerBot": "0x7055E73E0F29Ed23c82532D942479600F97d0D4f",
+  "treasury": "0xAB530Fd5a5c67F248b59B2200de1894627bDa3Df",
+  "version": "v2"
+}

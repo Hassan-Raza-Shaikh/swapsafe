@@ -22,7 +22,9 @@ export function useDemoTargets() {
       clearInterval(id);
     };
   }, [engine]);
-  const scam = deals.find((d) => isScamTitle(d.title) && d.terms.kind === "digital");
+  // Newest open scam listing (older copies may be cancelled or sold).
+  const scams = deals.filter((d) => isScamTitle(d.title) && d.terms.kind === "digital" && d.state !== State.Cancelled);
+  const scam = scams.filter((d) => d.state === State.Listed).pop() || scams.pop();
   const buyable = deals.filter((d) => d.state === State.Listed && isLegitTitle(d.title) && d.terms.kind === "digital");
   // Spread judges over the open gift cards (by wallet) so two people rarely race for the same one.
   const pick = address ? parseInt(address.slice(-4), 16) % Math.max(1, buyable.length) : 0;

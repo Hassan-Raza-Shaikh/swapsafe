@@ -191,7 +191,7 @@ https://swapsafe-delta.vercel.app
 https://testnet.snowtrace.io/address/0x3CD563eD28222c49512792E59A6814e05c5b221d
 ```
 
-**Demo video** (YouTube, Loom or Vimeo): upload `swapsafe/media/swapsafe-demo-fuji.mp4` to YouTube as **Unlisted** and paste the link here.
+**Demo video** (YouTube, Loom or Vimeo): upload `media/swapsafe-demo-fuji-digital.mp4` (81 s real Fuji run of the digital version; the older `swapsafe-demo-fuji.mp4` shows the retired physical-goods version, do not use it) to YouTube as **Unlisted** and paste the link here.
 
 **Cover image** (16:9): `media/submission/cover-16x9.png`
 

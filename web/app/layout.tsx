@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <SimBanner />
           <FundBanner />
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 pb-36 pt-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_330px] lg:pb-16">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 pb-36 pt-8 sm:px-8 lg:has-[>aside]:grid-cols-[minmax(0,1fr)_330px] lg:pb-16">
             <main className="min-w-0">{children}</main>
             <Guide />
           </div>

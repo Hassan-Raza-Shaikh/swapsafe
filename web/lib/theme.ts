@@ -5,7 +5,7 @@ export type ThemeName = "serious" | "funny";
 const serious = {
   brand: "SwapSafe",
   tagline: "Buy from strangers without getting scammed.",
-  heroTitle: "Your money waits in escrow until the item is in your hands.",
+  heroTitle: "Pay a smart contract, not the stranger. The seller gets paid only when the item reaches you, and if it's a brick, a random jury gets you a refund.",
   heroSub:
     "Share a SwapSafe link in any OLX, Facebook or WhatsApp chat. The buyer pays into a smart contract on Avalanche, AI flags scammy listings, and if the item is fake a random jury decides who gets the money.",
   stat: "Online buy/sell fraud is one of the most reported cybercrimes in Pakistan, and most victims never see their money again.",
@@ -142,7 +142,7 @@ const funny: Record<CopyKey, string> = {
   ...serious,
   brand: "Pakka Deal",
   tagline: "OLX pe dhoka? Ab nahi.",
-  heroTitle: "Paisa tab milega jab maal haath mein hoga. Pakka.",
+  heroTitle: "Paisa smart contract ko do, ajnabi ko nahi. Maal pohncha to seller ko paisa, dabbe se eent nikli to Panchayat paisa wapas dilati hai. Pakka.",
   heroSub:
     "Kisi bhi OLX, Facebook ya WhatsApp chat mein Pakka Deal link bhejo. Paisa Avalanche ke smart contract mein lock, Khala Shak har listing sungh leti hain, aur agar dabbe se eent nikle to Panchayat faisla karti hai.",
   statLabel: "Masla",

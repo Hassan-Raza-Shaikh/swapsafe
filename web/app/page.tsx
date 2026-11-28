@@ -6,6 +6,7 @@ import { useApp } from "@/lib/app";
 import type { CopyKey } from "@/lib/theme";
 import { State, type DealView } from "@/lib/types";
 import DealCard from "@/components/DealCard";
+import Reveal from "@/components/Reveal";
 import ChatDemo from "@/components/ChatDemo";
 import ProofPanel from "@/components/ProofPanel";
 import { Spinner } from "@/components/ui";
@@ -53,7 +54,7 @@ export default function Home() {
   return (
     <div className="space-y-12">
       {/* HERO: one idea, two buttons. Details live further down, behind a click. */}
-      <section>
+      <section className="flex min-h-[calc(100svh-120px)] flex-col justify-center pb-6">
         <h1 className="anton leading-[.9]" aria-label={lines.join(" ")}>
           {lines.map((l, i) => (
             <span key={i} className={`hero-line text-[clamp(3rem,8.4vw,7rem)] ${i === 2 ? "hero-accent" : ""}`} aria-hidden>
@@ -61,7 +62,7 @@ export default function Home() {
             </span>
           ))}
         </h1>
-        <p className="mt-6 max-w-2xl text-xl font-bold leading-snug sm:text-2xl">{t("heroTitle")}</p>
+        <p className="mt-6 max-w-3xl text-xl font-bold leading-snug sm:text-[26px]">{t("heroTitle")}</p>
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <button className="btn btn-primary !px-6 !py-3.5 text-lg" onClick={start} disabled={funding}>
             {funding ? <><Spinner /> {t("funding")}</> : progress.wallet ? <>{t("g_sawScam")} →</> : <>{t("tryBtn")} →</>}
@@ -80,8 +81,14 @@ export default function Home() {
           )}
         </p>
         {coreErr && <p className="mt-2 text-sm font-bold text-bad">{coreErr}</p>}
+        <a href="#how" className="scroll-cue mt-12 inline-flex items-center gap-2 self-start text-sm font-bold opacity-80 hover:opacity-100">
+          ↓ Scroll to see how it works
+        </a>
+      </section>
 
-        <ol className="mt-9 grid gap-4 sm:grid-cols-3">
+      <Reveal as="section">
+        <div id="how" className="scroll-mt-24" />
+        <ol className="grid gap-4 sm:grid-cols-3">
           {SIMPLE.map(([icon, title, body], i) => (
             <li key={i} className={`card fade-up flex items-start gap-3 p-4 ${["card-teal", "card-blush", "card-mint"][i]}`} style={{ animationDelay: `${0.2 + i * 0.08}s` }}>
               <span className="text-3xl" aria-hidden>{icon}</span>
@@ -92,10 +99,12 @@ export default function Home() {
             </li>
           ))}
         </ol>
-      </section>
+      </Reveal>
+
 
       {/* LISTINGS */}
-      <section id="listings">
+      <Reveal as="section">
+      <div id="listings" className="scroll-mt-24">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="anton text-4xl sm:text-5xl">{t("listings")}</h2>
@@ -134,20 +143,12 @@ export default function Home() {
             </div>
           );
         })()}
-      </section>
+      </div>
+      </Reveal>
 
       {/* EVERYTHING ELSE, for people who want it */}
-      <details className="group card card-canvas p-5 sm:p-6">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
-          <span>
-            <span className="anton block text-3xl sm:text-4xl">Why does this exist, and why blockchain?</span>
-            <span className="text-sm font-semibold opacity-80">The problem, how it works step by step, and live numbers from the contract.</span>
-          </span>
-          <span className="btn btn-dark shrink-0 !px-3 !py-1 text-sm group-open:hidden">Show</span>
-          <span className="btn btn-ghost hidden shrink-0 !px-3 !py-1 text-sm group-open:inline-flex">Hide</span>
-        </summary>
-        <div className="mt-6 space-y-12">
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="space-y-12">
+          <Reveal className="grid items-start gap-6 lg:grid-cols-2">
             <div className="card card-ink overflow-hidden p-5 sm:p-6">
               <div className="dots pointer-events-none absolute inset-0 opacity-20" />
               <div className="relative">
@@ -167,9 +168,9 @@ export default function Home() {
               </div>
             </div>
             <ChatDemo />
-          </div>
+          </Reveal>
 
-          <section>
+          <Reveal as="section">
             <h2 className="anton mb-5 text-4xl">{t("howTitle")}</h2>
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
               {[1, 2, 3, 4].map((n, i) => (
@@ -183,11 +184,11 @@ export default function Home() {
                 </div>
               ))}
             </div>
-          </section>
+          </Reveal>
 
-          <ProofPanel />
+          <Reveal><ProofPanel /></Reveal>
 
-          <section>
+          <Reveal as="section">
             <h2 className="anton mb-5 text-4xl">{t("whyTitle")}</h2>
             <div className="grid gap-5 md:grid-cols-3">
               {[1, 2, 3].map((n, i) => (
@@ -201,9 +202,8 @@ export default function Home() {
                 </div>
               ))}
             </div>
-          </section>
-        </div>
-      </details>
+          </Reveal>
+      </div>
     </div>
   );
 }

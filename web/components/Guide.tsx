@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp, STEPS, type Step } from "@/lib/app";
 import type { CopyKey } from "@/lib/theme";
@@ -33,13 +34,16 @@ export function useDemoTargets() {
 }
 
 export default function Guide() {
-  const { t, progress, getStarted, funding, resetProgress } = useApp();
+  const { t, progress, getStarted, funding, resetProgress, autopilot } = useApp();
+  const path = usePathname();
   const { scam, legit } = useDemoTargets();
   const [open, setOpen] = useState(false);
   // Next step after the furthest one done (a judge may skip "spot the scam").
   const lastDone = STEPS.reduce((m, s, i) => (progress[s] ? i : m), -1);
   const current = STEPS.slice(lastDone + 1).find((s) => !progress[s]) ?? STEPS.find((s) => !progress[s]);
   const doneCount = STEPS.filter((s) => progress[s]).length;
+  // Keep the landing screen clean: the coach appears once the visitor starts (or leaves the home page).
+  const hidden = path === "/" && doneCount === 0 && !autopilot;
 
   const action = (s: Step) => {
     const cls = "btn btn-dark !px-3 !py-1 text-xs";
@@ -80,6 +84,7 @@ export default function Guide() {
     </ol>
   );
 
+  if (hidden) return null;
   return (
     <>
       <aside className="hidden lg:block">

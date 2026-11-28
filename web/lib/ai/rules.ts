@@ -6,6 +6,12 @@ import type { ScamCheckRequest, ScamCheckResponse, Verdict } from "./types";
 // Rough used-market prices in PKR (OLX Pakistan ballpark, late 2026).
 // Keyword match on the title; first match wins, so put specific items first.
 const MARKET_PKR: { match: RegExp; price: number; label: string }[] = [
+  { match: /netflix/i, price: 1100, label: "Netflix Premium month" },
+  { match: /spotify/i, price: 500, label: "Spotify Premium month" },
+  { match: /6000\s*uc|pubg.*uc/i, price: 16000, label: "6000 PUBG UC" },
+  { match: /steam wallet.*5,?000|5,?000.*steam/i, price: 5000, label: "Rs 5,000 Steam card" },
+  { match: /valorant.*(account|immortal)/i, price: 35000, label: "high-rank Valorant account" },
+  { match: /asiimov/i, price: 30000, label: "AWP Asiimov" },
   { match: /ps5|playstation\s*5/i, price: 120000, label: "PS5" },
   { match: /ps4|playstation\s*4/i, price: 55000, label: "PS4" },
   { match: /iphone\s*16\s*pro/i, price: 330000, label: "iPhone 16 Pro" },
@@ -123,12 +129,22 @@ export function ruleHits(req: ScamCheckRequest): Hit[] {
 
   // 5. Vague condition / too short description
   const desc = (req.description ?? "").trim();
-  if (desc.length < 25 || /(as is|no questions|no return|condition (ok|fine|good|theek)\b|bas chal raha)/i.test(desc)) {
+  if (desc.length < 25 || /(as is|no questions|no return|no refunds?|no warranty|condition (ok|fine|good|theek)\b|bas chal raha)/i.test(desc)) {
     hits.push({
       id: "vague",
       weight: 10,
       reason: "Condition is vague: no details on battery, scratches, box or warranty.",
       funny: "\"Condition theek hai\"? Khala ko details chahiye, kahaniyan nahi.",
+    });
+  }
+
+  // 5b. "Lifetime" subscriptions and shared logins don't exist legitimately
+  if (/(lifetime|forever|life ?time|unlimited).{0,40}(netflix|spotify|premium|subscription|account)|(netflix|spotify|premium|subscription|account).{0,40}(lifetime|forever|no monthly)/i.test(t)) {
+    hits.push({
+      id: "lifetime_sub",
+      weight: 25,
+      reason: "\"Lifetime\" subscription accounts are always shared or stolen logins; they get taken back within days.",
+      funny: "Lifetime Netflix? Beta, lifetime to sirf Khala ki naseehat hoti hai.",
     });
   }
 

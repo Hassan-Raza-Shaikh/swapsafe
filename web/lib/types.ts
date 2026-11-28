@@ -27,6 +27,9 @@ export interface Terms {
   emoji?: string;
   sellerAgeDays?: number;
   city?: string;
+  kind?: "digital" | "physical";
+  delivery?: "code" | "account" | "skin";
+  realWindow?: string;
 }
 
 export interface DealView {
@@ -120,6 +123,8 @@ export interface Engine {
   botVote(id: number, index: number, reason: string): Promise<Hex | undefined>;
   botCheat(id: number, kind: "accept" | "claim"): Promise<CheatResult>;
   restock(): Promise<void>;
+  /** The secret the seller delivered (gift card code, login, trade offer). Only after delivery. */
+  reveal(id: number): Promise<string>;
   stats(): Promise<{ deals: number; jurors: number; locked: bigint; completed: number }>;
 }
 
@@ -135,10 +140,13 @@ export function parseTerms(uri: string): Terms {
         emoji: typeof j.emoji === "string" ? j.emoji : undefined,
         sellerAgeDays: typeof j.sellerAgeDays === "number" ? j.sellerAgeDays : undefined,
         city: typeof j.city === "string" ? j.city : undefined,
+        kind: j.kind === "digital" ? "digital" : "physical",
+        delivery: ["code", "account", "skin"].includes(j.delivery) ? j.delivery : undefined,
+        realWindow: typeof j.realWindow === "string" ? j.realWindow : undefined,
       };
     } catch {
       /* fall through */
     }
   }
-  return { description: t, condition: [] };
+  return { description: t, condition: [], kind: "physical" };
 }

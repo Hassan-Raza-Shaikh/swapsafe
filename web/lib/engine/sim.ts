@@ -2,11 +2,13 @@
 // Used only until real Fuji addresses exist (or with ?sim=1), so the demo never
 // shows a blank page.
 import { parseEther, type Address, type Hex } from "viem";
-import { DEMO_LISTINGS } from "../ai/demo-listings";
+import { CATALOG, isLegitTitle } from "../catalog";
+import { secretFor, sealNote } from "../seal";
 import { safeGet, safeSet } from "../burner";
 import { parseTerms, State, TxError, type DealView, type Engine, type Rep, type TLEvent, type WriteFn } from "../types";
 
-const KEY = "swapsafe.sim.v3";
+const KEY = "swapsafe.sim.v4";
+const SIM_SEED = "swapsafe-sim";
 const SELLER_BOT = "0x8f3A21c9E4b07D5e6A1f92C3b8D04e7F15a6C2d9" as Address;
 const FRESH_SELLER = "0xD4e61B07a9C3f25E8b10c7A4F3d9E2b58C06a1F7" as Address; // 1-day-old account
 const JURORS = [
@@ -35,22 +37,17 @@ const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const lc = (a: string) => a.toLowerCase();
 
 function seed(): SimState {
-  const deals: SimDeal[] = DEMO_LISTINGS.slice(0, 6).map((l, id) => ({
+  const items = [CATALOG[0], CATALOG[2], CATALOG[1], CATALOG[3], CATALOG[0]];
+  const deals: SimDeal[] = items.map((l, id) => ({
     id,
-    seller: (l.request.sellerAgeDays ?? 99) <= 1 ? FRESH_SELLER : SELLER_BOT,
+    seller: (l.terms.sellerAgeDays ?? 99) <= 1 ? FRESH_SELLER : SELLER_BOT,
     buyer: ZERO,
-    price: parseEther(l.seedPriceAvax).toString(),
+    price: parseEther(l.priceAvax).toString(),
     inspectWindow: 60,
     shippedAt: 0,
     state: State.Listed,
-    title: l.request.title,
-    termsURI: JSON.stringify({
-      description: l.request.description,
-      condition: [],
-      pricePKR: l.request.price,
-      sellerAgeDays: l.request.sellerAgeDays,
-      city: l.request.sellerInfo?.city,
-    }),
+    title: l.title,
+    termsURI: JSON.stringify(l.terms),
     votesRefund: 0,
     votesRelease: 0,
   }));
@@ -205,7 +202,7 @@ export function createSimEngine(getMe: () => Address | null): Engine {
       if (d.state !== State.Paid) return undefined;
       d.state = State.Shipped;
       d.shippedAt = now();
-      const h = log(id, { kind: "Shipped", detail: "Shipped via TCS, tracking TCS-4821930" });
+      const h = log(id, { kind: "Shipped", detail: sealNote(secretFor(SIM_SEED, id, d.title)) });
       save();
       return h;
     },
@@ -216,7 +213,7 @@ export function createSimEngine(getMe: () => Address | null): Engine {
       if (d.state !== State.Disputed) return undefined;
       const votes = (s.votes[id] ||= [0, 0, 0]);
       if (votes[index]) return undefined;
-      const refund = /brick|eent|fake|empty|stone|not.*(same|working)/i.test(reason) || Math.random() < 0.5;
+      const refund = /redeem|already used|before it was sealed|invalid|recover|brick|eent|fake|empty|not.*(same|working)/i.test(reason) || Math.random() < 0.5;
       votes[index] = refund ? 1 : 2;
       refund ? d.votesRefund++ : d.votesRelease++;
       const h = log(id, { kind: "Voted", actor: s.jurors[id][index], refund });
@@ -244,14 +241,21 @@ export function createSimEngine(getMe: () => Address | null): Engine {
     },
     async restock() {
       s = load();
-      const open = s.deals.filter((d) => d.state === State.Listed && /iphone 13/i.test(d.title)).length;
+      const open = s.deals.filter((d) => d.state === State.Listed && isLegitTitle(d.title)).length;
       if (open >= 1) return;
-      const src = s.deals.find((d) => /iphone 13/i.test(d.title));
+      const src = s.deals.find((d) => isLegitTitle(d.title));
       if (!src) return;
       const id = s.deals.length;
       s.deals.push({ ...src, id, buyer: ZERO, state: State.Listed, shippedAt: 0, votesRefund: 0, votesRelease: 0 });
       log(id, { kind: "Created", actor: src.seller, amount: BigInt(src.price) });
       save();
+    },
+    async reveal(id) {
+      await delay(400);
+      s = load();
+      const d = deal(id);
+      if (![State.Shipped, State.Disputed, State.Released, State.Refunded].includes(d.state)) throw new Error("Not delivered yet");
+      return secretFor(SIM_SEED, id, d.title);
     },
     async botCheat(id, kind) {
       await delay(1000);

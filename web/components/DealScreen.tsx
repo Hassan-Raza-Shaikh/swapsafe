@@ -15,6 +15,7 @@ import HoldButton from "./HoldButton";
 import MoneyFlow from "./MoneyFlow";
 import Recap from "./Recap";
 import ShareBox from "./ShareBox";
+import SealPanel, { useSeal } from "./SealPanel";
 import { AddrLink, avax, emojiFor, pkr, sleep, Spinner, TxLink } from "./ui";
 import { useScam } from "./useScam";
 import { useDemoTargets } from "./Guide";
@@ -40,6 +41,8 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
   const [notFound, setNotFound] = useState(false);
   const botRan = useRef<Record<string, boolean>>({});
   const ai = useScam(deal);
+  const [proof, setProof] = useState<string | null>(null);
+  const { seal, sealTime } = useSeal(events, deal);
 
   useEffect(() => setReason(t("disputeReasonDefault")), [t]);
 
@@ -161,7 +164,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     if (deal.state === State.Listed && progress.wallet && progress.sawScam && !progress.paid && ai && !scammyNow && !isSeller) {
       key = `pay:${deal.id}`;
       act = pay;
-    } else if (deal.state === State.Shipped && isBuyer && progress.cheated && leftNow > 5 && reason.trim()) {
+    } else if (deal.state === State.Shipped && isBuyer && progress.cheated && leftNow > 5 && reason.trim() && (!seal || proof)) {
       key = `dispute:${deal.id}`;
       wait = 4500;
       act = () => run("dispute", (st) => engine.write("dispute", [BigInt(deal.id), reason.trim()], undefined, st));
@@ -174,7 +177,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     }, wait);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autopilot, deal?.state, deal?.id, busy, ai, scammyNow, isBuyer, isSeller, progress, leftNow > 5]);
+  }, [autopilot, deal?.state, deal?.id, busy, ai, scammyNow, isBuyer, isSeller, progress, leftNow > 5, !!seal, proof]);
 
   // Autopilot on the scam listing: bring the AI warning into view.
   useEffect(() => {
@@ -243,7 +246,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
         <div className="rounded-2xl border-[3px] border-ink bg-mist p-3 text-[14px] font-bold">
           You are watching someone else&apos;s deal. Everything here is public on-chain, but only their buyer can act.
           {legit && legit.id !== deal.id && (
-            <Link href={`/deal/${legit.id}`} className="btn btn-dark mt-2 !py-1 text-xs">Buy your own iPhone →</Link>
+            <Link href={`/deal/${legit.id}`} className="btn btn-dark mt-2 !py-1 text-xs">Buy your own gift card →</Link>
           )}
         </div>
       )}
@@ -309,7 +312,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
         <div className="shake rounded-2xl border-[3px] border-ink bg-tomato p-3 text-sm font-bold">
           Blocked: {error.msg} <TxLink hash={error.hash} />
           {/not for sale/i.test(error.msg) && legit && legit.id !== deal.id && (
-            <Link href={`/deal/${legit.id}`} className="btn btn-dark mt-2 !py-1 text-xs">Someone was faster. Open another iPhone →</Link>
+            <Link href={`/deal/${legit.id}`} className="btn btn-dark mt-2 !py-1 text-xs">Someone was faster. Open another gift card →</Link>
           )}
         </div>
       )}
@@ -348,7 +351,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
             </span>
           )}
           {rep && rep.disputesLost > 0 && (engine.mode === "sim" || (SELLER_BOT && lc(deal.seller) === lc(SELLER_BOT))) && (
-            <span className="w-full text-xs font-semibold opacity-80">This is our demo seller bot. Every judge who disputes a brick adds a lost dispute to its record, on-chain and permanent.</span>
+            <span className="w-full text-xs font-semibold opacity-80">This is our demo seller bot. Every judge who proves a dead code adds a lost dispute to its record, on-chain and permanent.</span>
           )}
           {freshAccount && <span className="chip chip-sm bg-mustard">Listing account {deal.terms.sellerAgeDays === 0 ? "made today" : `${deal.terms.sellerAgeDays} day old`}</span>}
           {deal.buyer !== ZERO && (
@@ -363,7 +366,10 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     </div>
   );
 
-  const jury = showJury && jurors.length > 0 ? <JuryPanel deal={deal} jurors={jurors} votes={votes} reason={disputedReason} /> : null;
+  const jury = showJury && jurors.length > 0 ? <JuryPanel deal={deal} jurors={jurors} votes={votes} reason={disputedReason} seal={seal} sealTime={sealTime} /> : null;
+  const sealPanel = deal.state >= State.Shipped && deal.state !== State.Cancelled ? (
+    <SealPanel deal={deal} events={events} isBuyer={isBuyer} onProof={(r) => { setReason(r); setProof(r); }} />
+  ) : null;
   // The blocked cheat attempt is not an on-chain event; slot it in by time (chain events keep their order).
   const merged = extra.reduce((acc, x) => {
     const i = acc.findIndex((e) => (e.time ?? 0) > (x.time ?? 0));
@@ -386,6 +392,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
           {juryFocus && jury ? jury : details}
           <div className="space-y-6 md:hidden">
             {actionCard}
+            {sealPanel}
             {chain}
             <div data-ai-panel><AiPanel ai={ai} /></div>
             {cheat}
@@ -396,6 +403,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
         <div className="space-y-6">
           {recap && <div className="hidden md:block">{recap}</div>}
           <div className="hidden md:block">{actionCard}</div>
+          {sealPanel && <div className="hidden md:block">{sealPanel}</div>}
           <div className="hidden md:block">{chain}</div>
           <div data-ai-panel className="hidden md:block"><AiPanel ai={ai} /></div>
           <div className="hidden md:block">{cheat}</div>

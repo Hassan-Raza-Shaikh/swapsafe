@@ -1,8 +1,8 @@
 # SwapSafe
 
-**Buy and sell with strangers without getting scammed.**
+**Buy gift cards, game items and accounts from strangers without getting scammed.**
 
-Send a SwapSafe link in any OLX, Facebook or WhatsApp chat. The buyer's money sits in a smart contract on Avalanche until they confirm the item arrived as described. AI flags scammy listings before anyone pays, and if something goes wrong, three random jurors decide, not a company.
+Send a SwapSafe link in any Discord, Facebook or WhatsApp deal for a gift card, game skin, top-up or account. The buyer's money sits in a smart contract on Avalanche. When the seller delivers, the code's fingerprint (a hash) is sealed on-chain, so nobody can later change their story about what was sent. AI flags scammy listings before anyone pays, and if the code is dead, three random jurors check the proof, not a company.
 
 > Docs: [video script](docs/VIDEO_SCRIPT.md) · [pitch outline](docs/PITCH.md)
 >
@@ -23,14 +23,15 @@ Send a SwapSafe link in any OLX, Facebook or WhatsApp chat. The buyer's money si
 You do not need a wallet, AVAX, or any setup. Short on time? Click **▶ Play it for me** and the whole flow below runs by itself in about 45 seconds, with real transactions.
 
 1. Open the live demo and click **Try it in 60 seconds**. A throwaway "burner" wallet is created in your browser and our Faucet contract sends it test AVAX (we pay the gas for that first drip).
-2. Look at the listings. The **"PS5 brand new, Rs15,000"** listing gets a red AI warning with the reasons ("price far below market", "asks you to pay outside the app").
-3. Open a **used iPhone 13** listing and press and hold **Pay into escrow**. Your test AVAX is now locked in the contract. Click the explorer link to see it on-chain.
-4. A demo seller bot marks the phone as shipped a few seconds later.
+2. Look at the listings. The **"Netflix Premium LIFETIME account, Rs 499"** listing gets a red AI warning with the reasons ("lifetime accounts are always shared or stolen", "asks you to pay outside the app", "brand-new seller").
+3. Open a **Steam Wallet gift card, Rs 5,000** listing and press and hold **Pay into escrow**. Your test AVAX is now locked in the contract. Click the explorer link to see it on-chain.
+4. A few seconds later the demo seller bot delivers the code and calls `markShipped()` with `keccak256(code)`. That hash is the **seal**, stored in a block with a timestamp.
 5. Open the **seller cheat panel** and try to take the money early. The contract rejects it, and the app shows the exact `require()` line that blocked it.
-6. Press and hold **"It's a brick!"** to open a dispute. Three randomly picked jurors vote live, and the refund lands back in your wallet.
-7. Open the seller's profile: the lost dispute is now on their record permanently.
+6. Click **Open the code**. The app hashes it in your browser and shows it matches the seal. Click **check balance on Steam** (a simulated issuer lookup): it was redeemed 2 hours *before* the seal, so it was dead when the seller sent it.
+7. Press and hold **"Code is dead!"** to open a dispute. The code goes on-chain with the dispute, so anyone can re-check it against the seal. Three random jurors see the evidence and vote, and the refund lands back in your wallet.
+8. Open the seller's profile: the lost dispute is now on their record permanently.
 
-Every step is a real Fuji transaction with an explorer link. Along the way the app shows a **"where's the money"** strip (buyer → contract → seller), a short **"what just happened on-chain"** note after each step, and an end-of-demo recap listing every transaction. Listings restock automatically, so every judge gets a fresh iPhone to buy.
+Every step is a real Fuji transaction with an explorer link. Along the way the app shows a **"where's the money"** strip (buyer → contract → seller), a short **"what just happened on-chain"** note after each step, and an end-of-demo recap listing every transaction. Listings restock automatically, so every judge gets a fresh gift card to buy. A live **Watch the blockchain** panel follows each transaction from signing to its block.
 
 **No contracts reachable?** Add `?sim=1` to the URL (or run the app without deployed contracts) and the site runs an in-browser simulator with exactly the same rules. Add `?theme=funny` to see the **"Pakka Deal"** skin (Khala Shak, the Fraudia meter, the Panchayat jury).
 
@@ -46,7 +47,7 @@ Online buying between strangers runs on trust, and in Pakistan that trust is bro
 - The classic pattern: a WhatsApp group sells a Rs350,000 phone for Rs50,000, takes half upfront by EasyPaisa, then a fake courier asks for the rest. ([Loksujag](https://loksujag.com/story/online-frauds-gujran-wala-eng))
 - Globally, TSB found **34% of Facebook Marketplace listings** it tested were scams. Meta's answer: "we don't facilitate payments or shipping." ([Sky News via Yahoo, Jan 2024](https://uk.news.yahoo.com/more-third-facebook-marketplace-ads-123800971.html)) About **13% of US adults** have fallen for a social-marketplace scam. ([Norton, 2026](https://us.norton.com/blog/research/marketplace-scam-statistics))
 
-The places where people actually buy used goods (OLX, Facebook, Instagram, WhatsApp) never hold the money. So the buyer either pays first and hopes, or the seller ships first and hopes.
+Digital goods are the worst case. Gift cards, game currency, skins and accounts are sold in Discord servers, Facebook groups and WhatsApp chats that never hold the money, delivery is instant and invisible, and afterwards it's one person's word against the other's: "the code was already used" versus "you used it yourself". So the buyer either pays first and hopes, or the seller sends the code first and hopes.
 
 ## Why blockchain, and not a normal escrow service?
 
@@ -56,7 +57,8 @@ The places where people actually buy used goods (OLX, Facebook, Instagram, Whats
 2. **Nobody holds the money.** The contract does. No company can freeze it, lose it, go bankrupt with it, or run off with it. The rules (who gets paid, when) are public code that executes by itself.
 3. **Reputation that can't be wiped.** Every completed deal and every lost dispute is written to the seller's wallet, across every platform. A scammer can't delete bad reviews by opening a new account, and a brand-new wallet starts with zero trust, which the AI check takes into account.
 4. **Disputes by random, staked jurors.** Jurors put down a stake to join the pool and are picked at random for each dispute. The verdict pays out automatically. No support ticket, no "we'll get back to you in 5 to 7 working days".
-5. **Honest sellers are protected too.** If the buyer goes silent after delivery, the money auto-releases to the seller when the inspection window ends. Neither side can hold the other hostage.
+5. **Nobody can change their story.** The delivered code's hash and its timestamp live in a block. The seller can't claim they sent a different code, and the buyer can't claim they received one.
+6. **Honest sellers are protected too.** If the buyer goes silent after delivery, the money auto-releases to the seller when the check window ends. And if the buyer redeemed the code themselves, the timestamps show it and the jury pays the seller.
 
 ## How a deal works
 
@@ -75,15 +77,33 @@ stateDiagram-v2
     Refunded --> [*]: buyer refunded
 ```
 
-1. **List.** The seller creates a listing with a title, price, a condition checklist ("screen not cracked, battery above 85%") and an inspection window. The AI scores it for scam signs before it goes live.
+1. **List.** The seller creates a listing with a title, price, what they promise ("unused, full Rs 5,000 balance, Pakistan region") and a check window. The AI scores it for scam signs before it goes live.
 2. **Pay.** The buyer opens the link and pays into escrow. The money is locked in the contract, not sent to the seller.
-3. **Ship.** The seller marks the item as shipped. The buyer's inspection window starts (2 minutes in the demo, 48 hours in real use).
+3. **Deliver, sealed.** The seller sends the code (or login, or trade offer) to the buyer and calls `markShipped(dealId, "sealed:" + keccak256(code))`. The buyer's check window starts: 2 minutes in the demo; in real use 24 hours for gift cards, 7 days for accounts (so a seller who recovers the account later still loses), and the 8-day Steam trade hold for skins.
 4. **Accept, time out, or dispute.**
    - Buyer accepts: the seller is paid.
    - Buyer stays silent past the window: anyone can trigger auto-release, and the seller is paid.
    - Buyer disputes inside the window: three registered jurors are picked at random.
 5. **Jury.** Each juror votes refund or release. Two matching votes settle it, and the contract pays out immediately. Jurors on the winning side share a small fee.
 6. **Reputation.** The seller's on-chain record updates: deals completed, disputes won, disputes lost.
+
+### How we tell who lied: the sealed envelope
+
+Digital deals usually end in "the code didn't work" versus "it worked, you used it". SwapSafe turns that into something anyone can check:
+
+| Fact | Where it comes from | Who can fake it |
+|---|---|---|
+| **What** was delivered | `keccak256(code)` in the `Shipped` event. Only the real code hashes to it. | Nobody. The seller can't swap codes later; the buyer can't claim a different one. |
+| **When** it was delivered | The block timestamp of that transaction | Nobody |
+| **When** it was redeemed | The issuer (Steam, Google Play, Daraz) balance or redeem history. Simulated in the demo. | Not the buyer or the seller |
+
+When the buyer disputes, the app puts the opened code into the dispute reason on-chain. Jurors (or anyone) hash it and compare with the seal, then compare the redeem time with the seal time:
+
+- **Redeemed before the seal:** the code was dead when the seller sent it. The seller lied, so refund.
+- **Redeemed after the seal:** the buyer used it. The buyer lied, so pay the seller.
+- **Hash doesn't match:** the "proof" isn't what the seller sent, so the buyer's claim fails.
+
+This needed no contract change: the seal rides in the existing `markShipped` note and the evidence in the `dispute` reason, both stored in events.
 
 ### Rules enforced by the contract
 
@@ -94,7 +114,7 @@ stateDiagram-v2
 | Seller tries to buy their own listing | Reverts with `"Seller can't buy"` |
 | Someone who isn't an assigned juror votes | Reverts with `"Not a juror"` |
 | A juror votes twice | Reverts with `"Already voted"` |
-| Seller claims the money before the window ends | Reverts with `"Inspection window open"` |
+| Seller claims the money before the check window ends | Reverts with `"Inspection window open"` |
 
 ## AI scam check
 
@@ -227,7 +247,9 @@ npm run dev                        # http://localhost:3000
 - **Image AI**: detect stolen or stock photos and compare the delivered item against the listing photos.
 - **Avalanche L1 with gasless wallets**, so buyers never see gas or seed phrases.
 - **Stablecoin and PKR on-ramp**, once Pakistan's virtual asset regulator (PVARA) framework allows it.
-- **Courier integration**: auto-mark shipped from a tracking number.
+- **Seller bond**: sellers stake a deposit that is slashed when they lose a dispute (needs a contract upgrade).
+- **Real issuer checks**: verify gift card redeem times through issuer APIs instead of the simulated lookup.
+- **Encrypted delivery**: encrypt the code to the buyer's wallet key so only they can open it, with the hash still public.
 - **Juror reputation and slashing**: jurors who keep voting against the majority lose stake.
 
 ## Team

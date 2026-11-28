@@ -5,6 +5,8 @@ import { createPublicClient, createWalletClient, http, isAddress, parseEther, ty
 import { privateKeyToAccount } from "viem/accounts";
 import { chain, RPC_URL, SWAPSAFE_ADDRESS, SWAPSAFE_ABI, FAUCET_ADDRESS, FAUCET_ABI, HAS_DEPLOYMENT } from "@/lib/config";
 import { revertReason } from "@/lib/engine/revert";
+import { CATALOG, isLegitTitle } from "@/lib/catalog";
+import { secretFor, sealNote } from "@/lib/seal";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -40,6 +42,10 @@ async function retryNonce<T>(fn: () => Promise<T>): Promise<T> {
     return fn();
   }
 }
+
+// Demo secrets are derived from a server-only seed, so the code can be handed to the
+// buyer after delivery while only its hash goes on-chain.
+const secretSeed = () => `${sellerKey}:${SWAPSAFE_ADDRESS}`;
 
 const recentFunds = new Map<string, number>();
 let lastRestock = 0;
@@ -98,14 +104,15 @@ export async function POST(req: Request) {
         const { account, client } = wallet(sellerKey);
         if (d.seller.toLowerCase() !== account.address.toLowerCase()) return err("Not a bot listing");
         if (d.state !== 1) return NextResponse.json({ skipped: true });
-        const tracking = `TCS-${4821930 + ((id * 7919) % 99999)}`;
+        const secret = secretFor(secretSeed(), id, d.title);
+        const what = /account|netflix|valorant/i.test(d.title) ? "Login" : /skin|cs2|awp/i.test(d.title) ? "Trade offer" : "Code";
         const hash = await serial(sellerKey, async () => {
           if ((await getDeal(id)).state !== 1) return undefined; // shipped by a parallel request
           const h = await client.writeContract({
             address: SWAPSAFE_ADDRESS,
             abi: SWAPSAFE_ABI,
             functionName: "markShipped",
-            args: [BigInt(id), `Shipped via TCS, tracking ${tracking}`],
+            args: [BigInt(id), sealNote(secret, what)],
             chain,
           });
           await pub.waitForTransactionReceipt({ hash: h });
@@ -113,6 +120,14 @@ export async function POST(req: Request) {
         });
         if (!hash) return NextResponse.json({ skipped: true });
         return NextResponse.json({ hash });
+      }
+      case "reveal": {
+        if (!sellerKey) return err("Seller bot not configured", 503);
+        const id = Number(body.dealId);
+        const d = await getDeal(id);
+        if (d.seller.toLowerCase() !== privateKeyToAccount(sellerKey).address.toLowerCase()) return err("Not a bot listing");
+        if (![2, 3, 4, 5].includes(d.state)) return err("Not delivered yet");
+        return NextResponse.json({ secret: secretFor(secretSeed(), id, d.title) });
       }
       case "vote": {
         const id = Number(body.dealId);
@@ -125,7 +140,7 @@ export async function POST(req: Request) {
         if (d.state !== 4) return NextResponse.json({ skipped: true });
         const voted = Number(await pub.readContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "voteOf", args: [BigInt(id), jurors[idx]] }));
         if (voted) return NextResponse.json({ skipped: true });
-        const refund = /brick|eent|fake|empty|stone|scam|not.*(same|working)/i.test(body.reason || "") || Math.random() < 0.5;
+        const refund = /redeem|already used|before it was sealed|invalid|recover|brick|eent|fake|empty|scam|not.*(same|working)/i.test(body.reason || "") || Math.random() < 0.5;
         const { client } = wallet(key);
         const hash = await serial(key, async () => {
           const h = await client.writeContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "vote", args: [BigInt(id), refund], chain });
@@ -135,7 +150,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ hash, refund });
       }
       case "restock": {
-        // Keeps at least 2 buyable demo iPhones listed so every judge can run the demo.
+        // Keeps at least 2 buyable demo gift cards (and one of each catalog item) listed.
         if (!sellerKey) return err("Seller bot not configured", 503);
         const now = Date.now();
         if (now - lastRestock < 20_000) return NextResponse.json({ skipped: true });
@@ -143,30 +158,24 @@ export async function POST(req: Request) {
         const count = Number(await pub.readContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "dealCount" }));
         const from = Math.max(0, count - 40);
         const ids = Array.from({ length: count - from }, (_, i) => from + i);
-        const deals = await Promise.all(ids.map((i) => getDeal(i)));
-        const open = deals.filter((d) => d.state === 0 && d.seller.toLowerCase() === account.address.toLowerCase() && /iphone 13/i.test(d.title)).length;
-        if (open >= 2) return NextResponse.json({ skipped: true, open });
+        const deals = (await Promise.all(ids.map((i) => getDeal(i)))).filter((d) => d.seller.toLowerCase() === account.address.toLowerCase());
+        const openLegit = deals.filter((d) => d.state === 0 && isLegitTitle(d.title)).length;
+        const missing = CATALOG.find((c) => c.role !== "legit" && !deals.some((d) => d.title === c.title));
+        const item = openLegit < 2 ? CATALOG[0] : missing;
+        if (!item) return NextResponse.json({ skipped: true, open: openLegit });
         lastRestock = now;
-        const terms = JSON.stringify({
-          description: "PTA approved, 128GB Midnight. Battery health 86%. Small scratch on the back near the camera, screen perfect. Box and cable included. Can meet in Islamabad F-10 or ship with SwapSafe escrow.",
-          condition: ["Battery 86%", "Screen not cracked", "PTA approved", "Box + cable"],
-          pricePKR: 105000,
-          emoji: "📱",
-          sellerAgeDays: 210,
-          city: "Islamabad",
-        });
         const hash = await serial(sellerKey, async () => {
           const h = await client.writeContract({
             address: SWAPSAFE_ADDRESS,
             abi: SWAPSAFE_ABI,
             functionName: "createDeal",
-            args: ["iPhone 13, 128GB, battery 86%", terms, parseEther("0.03"), 120],
+            args: [item.title, JSON.stringify(item.terms), parseEther(item.priceAvax), item.window],
             chain,
           });
           await pub.waitForTransactionReceipt({ hash: h });
           return h;
         });
-        return NextResponse.json({ hash });
+        return NextResponse.json({ hash, item: item.key });
       }
       case "cheat": {
         if (!sellerKey) return err("Seller bot not configured", 503);

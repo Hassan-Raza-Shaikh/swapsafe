@@ -7,13 +7,13 @@ export default function ChatDemo() {
   const msgs =
     theme === "funny"
       ? [
-          { me: false, text: "iPhone 13, 105k. Advance EasyPaisa kar do, kal courier 👍" },
+          { me: false, text: "PUBG 6000 UC, sirf 9k. Pehle JazzCash karo, phir code bhejta hoon 👍" },
           { me: true, text: "Bhai advance nahi. Pakka Deal link bhejo." },
           { me: true, link: true },
           { me: false, text: "…acha theek hai 😅" },
         ]
       : [
-          { me: false, text: "iPhone 13, 105k. Send advance on EasyPaisa, I'll courier tomorrow 👍" },
+          { me: false, text: "6000 PUBG UC for 9k. Send JazzCash first, then I send the code 👍" },
           { me: true, text: "No advance. Send me a SwapSafe link." },
           { me: true, link: true },
           { me: false, text: "…ok fine 😅" },
@@ -25,7 +25,7 @@ export default function ChatDemo() {
         <div className="mb-3 flex items-center gap-2">
           <span className="grid h-9 w-9 place-items-center rounded-full border-[3px] border-ink bg-mustard text-lg">🧔</span>
           <div>
-            <div className="anton text-lg leading-none">Seller from OLX</div>
+            <div className="anton text-lg leading-none">Seller from a Discord server</div>
             <div className="text-xs font-semibold opacity-80">any chat app</div>
           </div>
         </div>
@@ -38,7 +38,7 @@ export default function ChatDemo() {
                     <span className="grid h-8 w-8 place-items-center rounded-lg border-2 border-ink bg-blush">🛡️</span>
                     <div>
                       <div className="anton text-sm leading-none">{t("brand")} escrow</div>
-                      <div className="text-[11px] font-bold opacity-70">Money released only when the item arrives</div>
+                      <div className="text-[11px] font-bold opacity-70">Money released only when the code works</div>
                     </div>
                   </div>
                 </div>

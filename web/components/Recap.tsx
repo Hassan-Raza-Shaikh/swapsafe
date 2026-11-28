@@ -12,12 +12,12 @@ export default function Recap({ deal, events }: { deal: DealView; events: TLEven
   const pick = (k: TLEvent["kind"]) => events.find((e) => e.kind === k);
   const rows: [string, TLEvent | undefined][] = [
     ["You paid the contract, not the seller", pick("Paid")],
-    ["Seller shipped, your inspection timer started", pick("Shipped")],
+    ["Seller delivered the code and sealed its fingerprint on-chain", pick("Shipped")],
     ...(pick("Reverted") ? ([["The seller tried to grab the money early. The contract refused", pick("Reverted")]] as [string, TLEvent | undefined][]) : []),
     ...(pick("Disputed")
       ? ([
-          ["You opened a dispute", pick("Disputed")],
-          ["Random jurors voted on-chain", events.filter((e) => e.kind === "Voted").slice(-1)[0]],
+          ["You opened the code, proved it matched the seal and was already used, and disputed", pick("Disputed")],
+          ["Random jurors checked the proof and voted on-chain", events.filter((e) => e.kind === "Voted").slice(-1)[0]],
         ] as [string, TLEvent | undefined][])
       : []),
     [refunded ? "The contract refunded you by itself" : "The contract paid the seller", pick(refunded ? "Refunded" : "Released")],

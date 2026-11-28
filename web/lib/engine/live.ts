@@ -165,7 +165,7 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine & { lis
     const j = await res.json().catch(() => ({}));
     listCache = null;
     if (!res.ok) throw new TxError(j.error || `Bot error ${res.status}`, j.hash);
-    return j as { hash?: Hex; reason?: string; skipped?: boolean };
+    return j as { hash?: Hex; reason?: string; skipped?: boolean; secret?: string; error?: string };
   }
 
   return {
@@ -312,6 +312,11 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine & { lis
     },
     async restock() {
       await post({ action: "restock" }).catch(() => {});
+    },
+    async reveal(id) {
+      const r = await post({ action: "reveal", dealId: id });
+      if (!r.secret) throw new Error(r.error || "Not delivered yet");
+      return r.secret as string;
     },
     async botCheat(id, kind): Promise<CheatResult> {
       const r = await post({ action: "cheat", dealId: id, kind });

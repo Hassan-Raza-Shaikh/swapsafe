@@ -7,6 +7,7 @@ import type { CopyKey } from "@/lib/theme";
 import type { DealView } from "@/lib/types";
 import { State } from "@/lib/types";
 import { PlayForMe } from "./Autopilot";
+import { isLegitTitle, isScamTitle } from "@/lib/catalog";
 
 export function useDemoTargets() {
   const { engine, address } = useApp();
@@ -21,11 +22,11 @@ export function useDemoTargets() {
       clearInterval(id);
     };
   }, [engine]);
-  const scam = deals.find((d) => /ps5/i.test(d.title));
-  const buyable = deals.filter((d) => d.state === State.Listed && /iphone 13/i.test(d.title));
-  // Spread judges over the open iPhones (by wallet) so two people rarely race for the same one.
+  const scam = deals.find((d) => isScamTitle(d.title) && d.terms.kind === "digital");
+  const buyable = deals.filter((d) => d.state === State.Listed && isLegitTitle(d.title) && d.terms.kind === "digital");
+  // Spread judges over the open gift cards (by wallet) so two people rarely race for the same one.
   const pick = address ? parseInt(address.slice(-4), 16) % Math.max(1, buyable.length) : 0;
-  const legit = buyable[pick] || buyable[0] || deals.find((d) => d.state === State.Listed && !/ps5|rs ?15|15 pro|rtx/i.test(d.title));
+  const legit = buyable[pick] || buyable[0] || deals.find((d) => d.state === State.Listed && d.terms.kind === "digital" && !isScamTitle(d.title));
   const need = deals.length > 0 && buyable.length < 2;
   useEffect(() => {
     if (need) engine.restock().then(() => engine.listDeals().then(setDeals)).catch(() => {});

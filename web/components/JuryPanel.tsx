@@ -2,11 +2,15 @@
 import type { Address } from "viem";
 import { useApp } from "@/lib/app";
 import { State, type DealView } from "@/lib/types";
+import type { Hex } from "viem";
+import { secretInReason } from "@/lib/seal";
+import { Evidence } from "./SealPanel";
 import { AddrLink } from "./ui";
 
 const FILLS = ["card-teal", "card-blush", "card-canvas"];
 
-export default function JuryPanel({ deal, jurors, votes, reason }: { deal: DealView; jurors: Address[]; votes: number[]; reason?: string }) {
+export default function JuryPanel({ deal, jurors, votes, reason, seal, sealTime = 0 }: { deal: DealView; jurors: Address[]; votes: number[]; reason?: string; seal?: Hex | null; sealTime?: number }) {
+  const secret = secretInReason(reason);
   const { t, theme } = useApp();
   const resolved = deal.state === State.Refunded || (deal.state === State.Released && votes.some(Boolean));
   const refund = deal.state === State.Refunded;
@@ -20,6 +24,12 @@ export default function JuryPanel({ deal, jurors, votes, reason }: { deal: DealV
           <span className="chip chip-sm bg-blush">{count}/3 votes · 2 decide</span>
         </div>
         {reason && <p className="mt-3 rounded-2xl border-[3px] border-canvas/40 bg-canvas/10 p-3 font-semibold">Buyer says: “{reason}”</p>}
+        {seal && secret && (
+          <div className="mt-3 text-canvas">
+            <div className="eyebrow mb-2 text-blush">What the jurors check</div>
+            <Evidence secret={secret} seal={seal} sealTime={sealTime} dark />
+          </div>
+        )}
         <p className="mt-2 text-[13px] font-semibold text-canvas/75">{t("disputeHint")}</p>
         <details className="mt-2 text-[13px] font-semibold text-canvas/80">
           <summary className="cursor-pointer font-bold text-blush">How are jurors picked?</summary>

@@ -4,7 +4,7 @@ import type { TLEvent } from "@/lib/types";
 import { avax, short, TxLink } from "./ui";
 
 const ICON: Record<string, string> = {
-  Created: "📝", Paid: "🔒", Shipped: "📦", Released: "✅", Disputed: "🧱", Voted: "⚖️", Refunded: "💸", Cancelled: "✖️", Reverted: "🚫",
+  Created: "📝", Paid: "🔒", Shipped: "🔏", Released: "✅", Disputed: "🧱", Voted: "⚖️", Refunded: "💸", Cancelled: "✖️", Reverted: "🚫",
 };
 
 function label(e: TLEvent, t: ReturnType<typeof useApp>["t"]) {
@@ -12,11 +12,14 @@ function label(e: TLEvent, t: ReturnType<typeof useApp>["t"]) {
   switch (e.kind) {
     case "Created": return `Listed for ${amt}`;
     case "Paid": return `${t("sentToEscrow")}: ${amt} from ${short(e.actor)}`;
-    case "Shipped": return `${t("shipNote")}: ${e.detail}`;
+    case "Shipped": {
+      const m = (e.detail || "").match(/sealed:(0x[0-9a-fA-F]{64})/);
+      return m ? `${t("shipNote")}. Seal ${m[1].slice(0, 10)}…${m[1].slice(-6)}` : `${t("shipNote")}: ${e.detail}`;
+    }
     case "Disputed": return `Dispute opened: “${e.detail}”`;
     case "Voted": return `${t("juror")} ${short(e.actor)}: ${e.refund ? t("votedRefund") : t("votedRelease")}`;
     case "Refunded": return `${amt} sent back to the buyer by the contract`;
-    case "Released": return `${amt} paid to the seller${e.byTimeout ? " (inspection window ended)" : ""}`;
+    case "Released": return `${amt} paid to the seller${e.byTimeout ? " (check window ended)" : ""}`;
     case "Cancelled": return "Listing cancelled";
     case "Reverted": return `Seller tried to take the money. Contract said: “${e.detail}”`;
   }

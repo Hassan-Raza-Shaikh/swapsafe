@@ -18,8 +18,8 @@ const STEP_FILLS = ["card-teal", "card-blush", "card-canvas", "card-ink"];
 // The whole idea in three lines.
 const SIMPLE: [string, string, string][] = [
   ["🔒", "You pay the contract", "Not the seller. Your money waits in escrow on Avalanche."],
-  ["📦", "You check the item", "Happy? Release the money to the seller."],
-  ["🧱", "Got a brick?", "Open a dispute. A random jury decides and the contract refunds you."],
+  ["🔏", "The code arrives sealed", "Its fingerprint is locked on-chain, so nobody can later swap the story."],
+  ["⚖️", "Dead code? Jury decides", "The seal plus the redeem time show who lied. The contract refunds you."],
 ];
 
 export default function Home() {
@@ -119,9 +119,11 @@ export default function Home() {
         {deals && (() => {
           // For sale first; then your own deals; then a few recent ones so the page stays short as judges buy.
           const me = address?.toLowerCase();
-          const forSale = deals.filter((d) => d.state === State.Listed);
-          const mine = deals.filter((d) => d.state !== State.Listed && me && d.buyer.toLowerCase() === me).sort((a, b) => b.id - a.id);
-          const recent = deals.filter((d) => d.state !== State.Listed && !mine.includes(d)).sort((a, b) => b.id - a.id).slice(0, 6);
+          // Digital goods only; the early physical-goods test listings stay on-chain but off this page.
+          const digital = deals.filter((d) => d.terms.kind === "digital" || (me && d.buyer.toLowerCase() === me));
+          const forSale = digital.filter((d) => d.state === State.Listed);
+          const mine = digital.filter((d) => d.state !== State.Listed && me && d.buyer.toLowerCase() === me).sort((a, b) => b.id - a.id);
+          const recent = digital.filter((d) => d.state !== State.Listed && !mine.includes(d)).sort((a, b) => b.id - a.id).slice(0, 6);
           const grid = (ds: typeof deals) => (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {ds.map((d) => <DealCard key={d.id} deal={d} index={d.id} />)}

@@ -25,7 +25,7 @@ export default function ShareBox({ deal }: { deal: DealView }) {
       <div className="dots pointer-events-none absolute inset-0 opacity-40" />
       <div className="relative">
         <div className="anton text-2xl">Send this link in any chat</div>
-        <p className="mt-1 text-[14px] font-semibold">OLX, Facebook and WhatsApp don't hold money. This link brings escrow into the chat you already use.</p>
+        <p className="mt-1 text-[14px] font-semibold">Discord, Facebook and WhatsApp don't hold money. This link brings escrow into the chat you already use.</p>
         <div className="mt-3 flex items-center gap-2 rounded-2xl border-[3px] border-ink bg-canvas p-2 pl-3">
           <span className="mono min-w-0 flex-1 truncate text-xs font-bold">{url}</span>
           <button className="btn btn-dark !px-3 !py-1 text-xs" onClick={copy}>{copied ? "Copied ✓" : "Copy"}</button>

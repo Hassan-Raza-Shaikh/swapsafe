@@ -1,6 +1,6 @@
 # SwapSafe: 2-minute demo video script
 
-**Length:** 2:00 (about 295 spoken words, roughly 150 per minute; trim scene 7 if you run long).
+**Length:** 2:00 (about 300 spoken words; trim scene 6 if you run long). Shortcut: **▶ Play it for me** runs the whole flow by itself.
 **Format:** screen recording of the live app (1920x1080, browser zoom 110 to 125% so text reads on a phone), voiceover recorded separately or live, captions burned in.
 **Rule for the judge:** every claim on screen is backed by something they can click. Show the explorer at least twice.
 
@@ -8,9 +8,9 @@
 
 - [ ] Fresh browser profile (or incognito) so "Try it in 60 seconds" creates a new burner wallet on camera.
 - [ ] Faucet contract has enough AVAX for several drips. Seller bot and the 3 juror bots have gas.
-- [ ] Seeded listings are live (they auto-restock, so an unsold iPhone should always be there).
+- [ ] Seeded listings are live (they auto-restock, so an unsold Steam gift card should always be there).
 - [ ] AI check results are cached for the seeded listings so the badges appear instantly.
-- [ ] Inspection window on the seeded deals is 120 seconds, so dispute within 2 minutes of "Shipped".
+- [ ] Check window on the seeded deals is 120 seconds, so dispute within 2 minutes of "Shipped".
 - [ ] If Fuji misbehaves on recording day, `?sim=1` runs the same flow in the in-browser simulator. Prefer the real chain for the video; only use the simulator if you say so on screen.
 - [ ] Open a second tab on the Fuji explorer at the SwapSafe contract address.
 - [ ] Do one full dry run, then record. Record each scene as its own clip so a slow transaction can be cut.
@@ -20,23 +20,25 @@
 
 | Time | Scene | On screen (shot) | Voiceover | Caption / overlay |
 |---|---|---|---|---|
-| 0:00–0:10 | **1. Hook** | Landing page, problem banner fills the frame. Slow zoom on the stat. | "A third of the Facebook Marketplace listings one bank tested were scams. In Pakistan, only 3 to 5 percent of online fraud cases even get registered. If you buy from a stranger, you're on your own." | "34% of Marketplace listings tested were scams" · "Only 3–5% of e-fraud cases registered (FIA)" |
-| 0:10–0:15 | **2. Intro** | Cursor clicks **Try it in 60 seconds**. Wallet chip appears with test AVAX. | "SwapSafe fixes that with one link. No wallet needed. This button just gave me a test wallet with free AVAX." | "No wallet. No setup." |
-| 0:15–0:30 | **3. AI flags the fake PS5** | Listings grid. Red badge on "PS5 brand new Rs15,000". Hover or open it: score and 3 reasons. | "Before anyone pays, AI checks every listing. This PS5 is 'brand new' for fifteen thousand rupees and asks you to pay outside the app for a discount. Red flag, with the reasons spelled out." | Highlight each reason as it is read |
-| 0:30–0:50 | **4. Buy the iPhone, money locked** | Open "iPhone 13, 128GB, battery 86%" (green badge). Press and hold **Pay into escrow**. The "where's the money" strip moves the coin from buyer to contract; the "what just happened on-chain" note appears. Timeline shows **Paid**. Click explorer link, show the tx in the explorer tab for 2 seconds. Back to app: seller bot marks **Shipped**. | "This iPhone looks legit, so I pay. But the money doesn't go to the seller. It's locked in a smart contract on Avalanche. Here's the transaction on-chain. The seller ships, and now I have a window to inspect what I got." | "Money locked in the contract, not with the seller" · "Inspection window: 2 min (real: 48 h)" |
-| 0:50–1:20 | **5. "It's a brick!" → jury → refund** | Press and hold **It's a brick!**, type reason. Jury view: 3 juror avatars. Votes appear one by one: Refund, Refund. Verdict banner. Wallet balance ticks back up. | "The box arrives and it's a brick. I hit dispute. The contract picks three random jurors from a staked pool, not a support agent. Votes come in live. Two out of three say refund, and the contract pays me back automatically. No ticket, no waiting, nobody to beg." | "3 random jurors" · "2 of 3 votes → automatic refund" · Show balance before/after |
-| 1:20–1:35 | **6. Seller tries to withdraw early** | Open the **seller cheat panel** on a paid deal and try to take the money. Red revert with the exact `require()` line from the contract that blocked it (zoom in on it). Then open the seller's profile: "Disputes lost: 1". Optional 2 s flash of the end-of-demo recap listing every transaction. | "Now let's play the scammer. Can the seller just take the money early? The contract says no. There is no withdraw button in the code. And that lost dispute is now on the seller's wallet forever. New account? New wallet, zero trust." | "Transaction reverted" · "Reputation can't be deleted" |
-| 1:35–2:00 | **7. Why blockchain + business + roadmap** | Simple end slides (3 quick cards), or the landing page with overlays. End on logo + live URL + contract address. | "Why blockchain? OLX, Facebook and WhatsApp never hold your money, and company escrow only works inside one app. SwapSafe is a link that works in any chat, nobody holds the money but the contract, and reputation follows the wallet everywhere. We take 1 to 2 percent per deal. Next: Chainlink VRF for jurors, image AI, gasless wallets on an Avalanche L1, and a rupee on-ramp under PVARA. SwapSafe. Buy from strangers, without the scam." | Card 1: "Works in any chat · Nobody holds the money · Reputation you can't wipe" · Card 2: "1–2% fee per deal" · Card 3: "Roadmap: VRF · Image AI · Gasless L1 · PKR on-ramp" · End: https://swapsafe-delta.vercel.app + contract `0x3CD563eD28222c49512792E59A6814e05c5b221d` |
+| 0:00–0:10 | **1. Hook** | Landing page hero: "Buying codes from a stranger? SwapSafe it." | "You buy a gift card in a Discord server. The seller sends the code. It says 'already redeemed'. He says you used it. Who's lying? Today, nobody can tell, so nobody gets their money back." | "Gift cards · game skins · accounts" |
+| 0:10–0:15 | **2. Intro** | Click **Try it in 60 seconds**. Wallet chip appears with test AVAX. | "SwapSafe fixes that with one link. No wallet needed. This button just gave me a test wallet with free AVAX." | "No wallet. No setup." |
+| 0:15–0:27 | **3. AI flags the fake Netflix** | Open "Netflix Premium LIFETIME account, Rs 499". Red badge, score and reasons. | "Before anyone pays, AI checks every listing. A lifetime Netflix account for 499 rupees, pay on JazzCash first? Lifetime accounts are always stolen logins. Red flag, reasons spelled out." | Highlight each reason |
+| 0:27–0:42 | **4. Buy the gift card, money locked** | Open "Steam Wallet gift card, Rs 5,000". Press and hold **Pay into escrow**. Money strip moves to the contract. Watch the blockchain panel: signed, sent, in block #. | "This Steam card looks legit, so I pay. The money goes into a smart contract on Avalanche, not to the seller. Here it is landing in a block." | "Money locked in the contract, not with the seller" |
+| 0:42–0:57 | **5. Sealed delivery** | Seller bot delivers. Sealed delivery panel: seal hash, block, time. Timeline shows the seal. | "The seller delivers the code, and in the same transaction locks its fingerprint, a hash, on-chain with a timestamp. Only the real code matches that fingerprint. From here, nobody can change their story." | "keccak256(code) sealed on-chain" |
+| 0:57–1:07 | **6. Seller tries to grab the money** | Seller cheat panel → revert "Only buyer" with the require() line. | "Can the seller just take the money now? The contract says no. There is no withdraw button." | "Transaction reverted" |
+| 1:07–1:30 | **7. Open, check, prove** | Click **Open the code** → "Fingerprint matches the seal". Click **check balance on Steam** → "redeemed 2h 13m before the seal". Hold **Code is dead!**. | "I open the code. My browser hashes it: it matches the seal, so this is exactly what he sent. Steam says it was redeemed two hours before he sealed it. So it was dead when he sold it. That's not my word against his. That's proof." | "Matches the seal ✅" · "Redeemed BEFORE delivery → seller lied" |
+| 1:30–1:45 | **8. Jury → refund** | Jury panel shows the same evidence. Votes: Refund, Refund. Verdict, balance up. Seller profile: disputes lost 1. | "Three random jurors from a staked pool see the same check. Two vote refund, and the contract pays me back by itself. And if I'd used the code myself, the timestamps would show that too, and the seller gets paid." | "2 of 3 votes → automatic refund" |
+| 1:45–2:00 | **9. Why blockchain + business** | End cards, then logo + live URL + contract address. | "Discord and WhatsApp never hold your money. SwapSafe is a link that works in any chat, the contract holds the money, and the seal means nobody can lie about delivery. We take 1 to 2 percent per deal. SwapSafe. Buy codes from strangers, without the scam." | "Works in any chat · Nobody holds the money · Nobody can change their story" · https://swapsafe-delta.vercel.app |
 
 ## Shot list (record in this order)
 
 1. Landing page with stat banner (static, 5 s, for the zoom).
 2. Click "Try it in 60 seconds", wallet funded.
-3. Listings grid, then the PS5 listing detail with AI reasons.
-4. iPhone listing → Pay into escrow → Paid on the timeline.
+3. Netflix listing detail with AI reasons.
+4. Steam gift card → Pay into escrow → Paid on the timeline.
 5. Explorer tab showing the pay transaction (value, to = SwapSafe contract).
-6. Seller bot marks Shipped (wait in the app; cut the wait in editing).
-7. "It's a brick!" → jury view → 2 votes → refund verdict → balance updated.
+6. Seller bot delivers; Sealed delivery panel with the seal (cut the wait in editing).
+7. Open the code → matches the seal → Steam check → "Code is dead!" → jury view → 2 votes → refund verdict.
 8. Seller cheat panel → try to take the money → revert with the `require()` line.
 8b. End-of-demo recap screen with every tx (for a quick flash in scene 6 or 7).
 9. Seller profile with the lost dispute.

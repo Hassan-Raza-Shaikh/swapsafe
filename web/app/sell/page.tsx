@@ -12,11 +12,11 @@ import { TxError } from "@/lib/types";
 export default function Sell() {
   const { t, engine, address, getStarted } = useApp();
   const router = useRouter();
-  const [title, setTitle] = useState("Samsung Galaxy S21, 256GB");
-  const [pricePKR, setPricePKR] = useState(65000);
+  const [title, setTitle] = useState("Google Play gift card, Rs 3,000");
+  const [pricePKR, setPricePKR] = useState(2800);
   const [priceAvax, setPriceAvax] = useState("0.03");
-  const [description, setDescription] = useState("PTA approved, minor scratches on the frame, original charger. Meet in Karachi or ship with SwapSafe.");
-  const [condition, setCondition] = useState("Screen not cracked\nBattery above 85%\nPTA approved");
+  const [description, setDescription] = useState("Unused Google Play code, Pakistan region. Code is sealed on-chain when I deliver, so you can check it before releasing the money.");
+  const [condition, setCondition] = useState("Unused, full balance\nPakistan region\nCode sealed on-chain at delivery");
   const [windowSec, setWindowSec] = useState(120);
   const [ai, setAi] = useState<ScamCheckResponse | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,7 @@ export default function Sell() {
     setErr(null);
     try {
       if (!address) await getStarted();
-      const terms = JSON.stringify({ description, condition: condition.split("\n").map((s) => s.trim()).filter(Boolean), pricePKR, sellerAgeDays: 0 });
+      const terms = JSON.stringify({ kind: "digital", delivery: "code", description, condition: condition.split("\n").map((s) => s.trim()).filter(Boolean), pricePKR, sellerAgeDays: 0 });
       await engine.write("createDeal", [title, terms, parseEther(priceAvax || "0"), windowSec]);
       const ds = await engine.listDeals();
       const mine = ds.find((d) => d.title === title && d.seller.toLowerCase() === (address || "").toLowerCase());
@@ -63,7 +63,7 @@ export default function Sell() {
         </div>
         <label className="block text-sm font-bold">Description<textarea rows={3} className={field} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
         <label className="block text-sm font-bold">Condition checklist (one per line)<textarea rows={3} className={field} value={condition} onChange={(e) => setCondition(e.target.value)} /></label>
-        <label className="block text-sm font-bold">Buyer inspection window
+        <label className="block text-sm font-bold">Buyer check window
           <select className={field} value={windowSec} onChange={(e) => setWindowSec(Number(e.target.value))}>
             <option value={60}>60 seconds (demo)</option>
             <option value={120}>2 minutes (demo)</option>

@@ -32,7 +32,7 @@ export default function CheatPanel({ deal, onResult, auto }: { deal: DealView; o
     }
   };
 
-  // Autopilot: play the scammer once, a few seconds after the parcel ships.
+  // Autopilot: play the scammer once, a few seconds after the code is delivered.
   const box = useRef<HTMLDivElement>(null);
   const autoRan = useRef(false);
   useEffect(() => {

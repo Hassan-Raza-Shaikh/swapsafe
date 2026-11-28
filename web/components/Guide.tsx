@@ -92,7 +92,12 @@ export default function Guide() {
         <div className="card card-canvas sticky top-24 p-4">
           <div className="mb-3 flex items-center justify-between px-1">
             <h2 className="anton text-2xl">{t("guideTitle")}</h2>
-            <span className="chip chip-sm bg-blush">{doneCount}/{STEPS.length}</span>
+            <span className="flex items-center gap-2">
+              {doneCount > 0 && !autopilot && (
+                <button className="text-xs font-bold underline underline-offset-2" onClick={resetProgress} title="Start the demo from step 1">↺ Restart</button>
+              )}
+              <span className="chip chip-sm bg-blush">{doneCount}/{STEPS.length}</span>
+            </span>
           </div>
           <div className="mb-3 h-3 overflow-hidden rounded-full border-[3px] border-ink bg-canvas">
             <div className="h-full bg-teal transition-all duration-500" style={{ width: `${(doneCount / STEPS.length) * 100}%` }} />
@@ -121,6 +126,9 @@ export default function Guide() {
           <div className="mt-3 max-h-[50vh] overflow-auto">
             {list}
             <PlayForMe className="btn btn-ghost mt-3 w-full !py-1.5 text-sm" />
+            {doneCount > 0 && !autopilot && (
+              <button className="mt-2 w-full text-sm font-bold underline underline-offset-2" onClick={resetProgress}>↺ Restart the demo from step 1</button>
+            )}
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createWalletClient, custom, http, type Address, type EIP1193Provider } from "viem";
+import { fallback, createWalletClient, custom, http, type Address, type EIP1193Provider } from "viem";
 import { chain, HAS_DEPLOYMENT, RPC_URL } from "./config";
 import { COPY, type CopyKey, type ThemeName } from "./theme";
 import { createBurner, loadBurner, safeGet, safeSet } from "./burner";
@@ -40,7 +40,8 @@ declare global {
   }
 }
 
-const PKEY = "swapsafe.progress.v1";
+const PKEY = "swapsafe.progress.v2";
+const PROGRESS_TTL = 30 * 60 * 1000; // a visitor coming back later starts the demo fresh
 const TKEY = "swapsafe.theme";
 const AKEY = "swapsafe.autopilot";
 
@@ -80,7 +81,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (q === "funny" || q === "serious") safeSet(TKEY, q); // keep the skin across pages
     try {
       const p = JSON.parse(safeGet(PKEY) || "null");
-      if (p) setProgress((old) => ({ ...old, ...p }));
+      if (p && typeof p._at === "number" && Date.now() - p._at < PROGRESS_TTL) {
+        delete p._at;
+        setProgress((old) => ({ ...old, ...p }));
+      }
     } catch {
       /* ignore */
     }
@@ -95,7 +99,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   function useBurner(acc: ReturnType<typeof createBurner>) {
-    signer.current = { wallet: createWalletClient({ account: acc, chain, transport: http(RPC_URL) }), account: acc };
+    signer.current = { wallet: createWalletClient({ account: acc, chain, transport: fallback([http("/api/rpc", { retryCount: 2 }), http(RPC_URL)]) }), account: acc };
     addrRef.current = acc.address;
     setAddress(acc.address);
     setWalletKind("burner");
@@ -127,7 +131,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setProgress((old) => {
       if (old[s]) return old;
       const n = { ...old, [s]: true };
-      safeSet(PKEY, JSON.stringify(n));
+      safeSet(PKEY, JSON.stringify({ ...n, _at: Date.now() }));
       return n;
     });
   }, []);

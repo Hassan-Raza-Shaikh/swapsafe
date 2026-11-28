@@ -1,4 +1,4 @@
-import {
+import { fallback,
   createPublicClient,
   decodeEventLog,
   http,
@@ -23,7 +23,13 @@ import {
   type WriteFn,
 } from "../types";
 
-export const publicClient = createPublicClient({ chain, transport: http(RPC_URL, { retryCount: 3 }) });
+// Browser reads go through our same-origin /api/rpc proxy (fallback RPCs + short cache),
+// batched into one HTTP request per tick; the public RPC is the last resort.
+const transport =
+  typeof window === "undefined"
+    ? http(RPC_URL, { retryCount: 3 })
+    : fallback([http("/api/rpc", { batch: { wait: 30 }, retryCount: 2 }), http(RPC_URL, { retryCount: 2 })]);
+export const publicClient = createPublicClient({ chain, transport });
 
 export type Signer = { wallet: WalletClient; account: Account | Address };
 

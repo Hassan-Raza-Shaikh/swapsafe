@@ -1,7 +1,7 @@
 // Demo bots (server-side keys, Fuji only): fund burner wallets, seller ships,
 // jurors vote, and the scammer seller tries to grab escrowed money.
 import { NextResponse } from "next/server";
-import { createPublicClient, createWalletClient, http, isAddress, parseEther, type Address, type Hex } from "viem";
+import { createPublicClient, createWalletClient, fallback, http, isAddress, parseEther, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { chain, RPC_URL, SWAPSAFE_ADDRESS, SWAPSAFE_ABI, FAUCET_ADDRESS, FAUCET_ABI, HAS_DEPLOYMENT } from "@/lib/config";
 import { revertReason } from "@/lib/engine/revert";
@@ -12,7 +12,9 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 export const dynamic = "force-dynamic";
 
-const pub = createPublicClient({ chain, transport: http(RPC_URL) });
+const RPCS = [RPC_URL, "https://api.avax-test.network/ext/bc/C/rpc", "https://avalanche-fuji-c-chain-rpc.publicnode.com"].filter((u, i, a) => a.indexOf(u) === i);
+const rpc = () => fallback(RPCS.map((u) => http(u, { retryCount: 2 })));
+const pub = createPublicClient({ chain, transport: rpc() });
 const norm = (k?: string) => (k ? ((k.startsWith("0x") ? k : `0x${k}`) as Hex) : undefined);
 const sellerKey = norm(process.env.BOT_SELLER_KEY?.trim());
 const funderKey = norm(process.env.BOT_FUNDER_KEY?.trim()) || sellerKey;
@@ -20,7 +22,7 @@ const jurorKeys = (process.env.BOT_JUROR_KEYS || "").split(",").map((s) => norm(
 
 function wallet(key: Hex) {
   const account = privateKeyToAccount(key);
-  return { account, client: createWalletClient({ account, chain, transport: http(RPC_URL) }) };
+  return { account, client: createWalletClient({ account, chain, transport: rpc() }) };
 }
 
 // One bot key = one nonce sequence. Restock, ship, fund and cheat can arrive at

@@ -17,10 +17,10 @@ export default function Header() {
   const { t, theme, setTheme, address, balance, funding, getStarted, engine, walletKind } = useApp();
   return (
     <header className="sticky top-0 z-30 border-b-[3px] border-ink bg-canvas/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-8">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-3 min-[380px]:gap-3 min-[380px]:px-4 sm:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Logo />
-          <span className="anton text-2xl leading-none sm:text-[28px]">{t("brand")}</span>
+          <span className="anton text-[22px] leading-none min-[380px]:text-2xl sm:text-[28px]">{t("brand")}</span>
         </Link>
         <span className="chip chip-sm ml-1 hidden md:inline-flex">
           <span className="live-dot" style={engine.mode === "sim" ? { background: "rgb(var(--mustard))" } : undefined} />
@@ -50,7 +50,10 @@ export default function Header() {
               {balance !== null && <span className="hidden text-canvas/70 sm:inline">{avax(balance, 3)}</span>}
             </a>
           ) : (
-            <button className="btn btn-primary !py-1.5 text-sm" onClick={() => getStarted()}>{t("getWallet")}</button>
+            <button className="btn btn-primary whitespace-nowrap !px-3 !py-1.5 text-sm min-[380px]:!px-4" onClick={() => getStarted()}>
+              <span className="min-[380px]:hidden">Wallet</span>
+              <span className="hidden min-[380px]:inline">{t("getWallet")}</span>
+            </button>
           )}
         </div>
       </div>

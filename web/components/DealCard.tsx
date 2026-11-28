@@ -17,7 +17,7 @@ export default function DealCard({ deal, index = 0 }: { deal: DealView; index?: 
     <Link
       href={`/deal/${deal.id}`}
       className={`card group fade-up flex flex-col overflow-hidden p-5 transition-transform duration-300 hover:-translate-y-1 hover:rotate-[-.4deg] ${fill} ${sold ? "opacity-75" : ""}`}
-      style={{ animationDelay: `${index * 0.06}s` }}
+      style={{ animationDelay: `${(index % 6) * 0.06}s` }}
     >
       <div className={`${index % 2 ? "dots" : "stripes"} pointer-events-none absolute inset-0 opacity-60`} />
       <div className="relative flex flex-wrap items-start justify-between gap-3">

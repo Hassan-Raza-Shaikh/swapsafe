@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/app";
 import type { CopyKey } from "@/lib/theme";
-import type { DealView } from "@/lib/types";
+import { State, type DealView } from "@/lib/types";
 import DealCard from "@/components/DealCard";
 import ChatDemo from "@/components/ChatDemo";
 import ProofPanel from "@/components/ProofPanel";
@@ -119,11 +119,36 @@ export default function Home() {
         </div>
         {err && <p className="card card-tomato p-4 text-sm font-bold">Could not reach Avalanche Fuji: {err}</p>}
         {!deals && !err && <div className="flex items-center gap-2 font-semibold"><Spinner /> Loading…</div>}
-        {deals && (
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {deals.map((d, i) => <DealCard key={d.id} deal={d} index={i} />)}
-          </div>
-        )}
+        {deals && (() => {
+          // For sale first; then your own deals; then a few recent ones so the page stays short as judges buy.
+          const me = address?.toLowerCase();
+          const forSale = deals.filter((d) => d.state === State.Listed);
+          const mine = deals.filter((d) => d.state !== State.Listed && me && d.buyer.toLowerCase() === me).sort((a, b) => b.id - a.id);
+          const recent = deals.filter((d) => d.state !== State.Listed && !mine.includes(d)).sort((a, b) => b.id - a.id).slice(0, 6);
+          const grid = (ds: typeof deals) => (
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {ds.map((d) => <DealCard key={d.id} deal={d} index={d.id} />)}
+            </div>
+          );
+          return (
+            <div className="space-y-8">
+              {grid(forSale)}
+              {mine.length > 0 && (
+                <div>
+                  <h3 className="anton mb-3 text-2xl">Your deals</h3>
+                  {grid(mine)}
+                </div>
+              )}
+              {recent.length > 0 && (
+                <div>
+                  <h3 className="anton mb-1 text-2xl">Recently settled on-chain</h3>
+                  <p className="mb-3 text-sm font-semibold opacity-80">Other people&apos;s deals. Open one to see its public timeline.</p>
+                  {grid(recent)}
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </section>
 
       <ProofPanel />

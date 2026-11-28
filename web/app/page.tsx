@@ -13,6 +13,13 @@ import { useDemoTargets } from "@/components/Guide";
 
 const STEP_FILLS = ["card-teal", "card-blush", "card-canvas", "card-ink"];
 
+// The whole idea in three lines.
+const SIMPLE: [string, string, string][] = [
+  ["🔒", "You pay the contract", "Not the seller. Your money waits in escrow on Avalanche."],
+  ["📦", "You check the item", "Happy? Release the money to the seller."],
+  ["🧱", "Got a brick?", "Open a dispute. A random jury decides and the contract refunds you."],
+];
+
 export default function Home() {
   const { t, engine, getStarted, funding, address, progress, connectCore } = useApp();
   const [deals, setDeals] = useState<DealView[] | null>(null);
@@ -44,8 +51,8 @@ export default function Home() {
   const lines = [t("heroQ1"), t("heroQ2"), t("heroQ3")];
 
   return (
-    <div className="space-y-14">
-      {/* HERO */}
+    <div className="space-y-12">
+      {/* HERO: one idea, two buttons. Details live further down, behind a click. */}
       <section>
         <h1 className="anton leading-[.9]" aria-label={lines.join(" ")}>
           {lines.map((l, i) => (
@@ -54,59 +61,37 @@ export default function Home() {
             </span>
           ))}
         </h1>
-        <div className="mt-7 grid items-start gap-8 lg:grid-cols-[1.25fr_1fr]">
-          <div>
-            <p className="max-w-xl text-lg font-bold leading-snug sm:text-xl">{t("heroSub")}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <button className="btn btn-primary !px-6 !py-3.5 text-lg" onClick={start} disabled={funding}>
-                {funding ? <><Spinner /> {t("funding")}</> : progress.wallet ? <>{t("g_sawScam")} →</> : <>{t("tryBtn")} →</>}
+        <p className="mt-6 max-w-2xl text-xl font-bold leading-snug sm:text-2xl">{t("heroTitle")}</p>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <button className="btn btn-primary !px-6 !py-3.5 text-lg" onClick={start} disabled={funding}>
+            {funding ? <><Spinner /> {t("funding")}</> : progress.wallet ? <>{t("g_sawScam")} →</> : <>{t("tryBtn")} →</>}
+          </button>
+          <PlayForMe className="btn btn-ghost !py-3.5" />
+        </div>
+        <p className="mt-3 text-[15px] font-bold opacity-80">
+          No wallet or crypto needed.
+          {!address && (
+            <>
+              {" "}Have Core?{" "}
+              <button className="underline underline-offset-2" onClick={() => connectCore().catch((e) => setCoreErr(e?.message || String(e)))}>
+                {t("connectCore")}
               </button>
-              <PlayForMe className="btn btn-ghost !py-3.5" />
-              {!address && (
-                <button className="btn btn-ghost" onClick={() => connectCore().catch((e) => setCoreErr(e?.message || String(e)))}>
-                  {t("connectCore")}
-                </button>
-              )}
-            </div>
-            <p className="mt-3 max-w-md text-[15px] font-bold opacity-80">{t("tryHint")}</p>
-            {coreErr && <p className="mt-2 text-sm font-bold text-bad">{coreErr}</p>}
-          <div className="card card-ink mt-7 overflow-hidden p-5 sm:p-6">
-            <div className="dots pointer-events-none absolute inset-0 opacity-20" />
-            <div className="relative">
-              <div className="eyebrow text-blush">{t("statLabel")}</div>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <div className="anton text-4xl leading-none text-blush">34%</div>
-                  <p className="mt-1 text-sm font-semibold text-canvas/85">of Facebook Marketplace listings tested by TSB were scams.</p>
-                </div>
-                <div>
-                  <div className="anton text-4xl leading-none text-mustard">457 of 77,000</div>
-                  <p className="mt-1 text-sm font-semibold text-canvas/85">Pakistani cybercrime complaints (Jan to May 2026) that became registered cases.</p>
-                </div>
-              </div>
-              <p className="mt-4 text-xs text-canvas/60">Sources: Sky News / TSB (Jan 2024); Express Tribune (Jun 2026).</p>
-            </div>
-          </div>
-          </div>
-          <ChatDemo />
-        </div>
-      </section>
+            </>
+          )}
+        </p>
+        {coreErr && <p className="mt-2 text-sm font-bold text-bad">{coreErr}</p>}
 
-      {/* HOW */}
-      <section>
-        <h2 className="anton mb-5 text-4xl sm:text-5xl">{t("howTitle")}</h2>
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {[1, 2, 3, 4].map((n, i) => (
-            <div key={n} className={`card fade-up overflow-hidden p-5 ${STEP_FILLS[i]}`} style={{ animationDelay: `${0.15 + i * 0.08}s` }}>
-              <div className={`${i % 2 ? "dots" : "stripes"} pointer-events-none absolute inset-0 opacity-50`} />
-              <div className="relative">
-                <span className="num text-4xl">0{n}</span>
-                <div className="anton mt-3 text-[27px] leading-[.95]">{t(`how${n}` as CopyKey)}</div>
-                <p className="mt-2 text-[15px] font-semibold leading-snug opacity-90">{t(`how${n}b` as CopyKey)}</p>
-              </div>
-            </div>
+        <ol className="mt-9 grid gap-4 sm:grid-cols-3">
+          {SIMPLE.map(([icon, title, body], i) => (
+            <li key={i} className={`card fade-up flex items-start gap-3 p-4 ${["card-teal", "card-blush", "card-mint"][i]}`} style={{ animationDelay: `${0.2 + i * 0.08}s` }}>
+              <span className="text-3xl" aria-hidden>{icon}</span>
+              <span>
+                <span className="anton block text-2xl leading-none">{title}</span>
+                <span className="mt-1 block text-[15px] font-semibold leading-snug opacity-90">{body}</span>
+              </span>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       {/* LISTINGS */}
@@ -151,24 +136,74 @@ export default function Home() {
         })()}
       </section>
 
-      <ProofPanel />
-
-      {/* WHY BLOCKCHAIN */}
-      <section>
-        <h2 className="anton mb-5 text-4xl sm:text-5xl">{t("whyTitle")}</h2>
-        <div className="grid gap-5 md:grid-cols-3">
-          {[1, 2, 3].map((n, i) => (
-            <div key={n} className={`card overflow-hidden p-6 ${["card-mustard", "card-mint", "card-blush"][i]}`}>
-              <div className="dots pointer-events-none absolute inset-0 opacity-40" />
+      {/* EVERYTHING ELSE, for people who want it */}
+      <details className="group card card-canvas p-5 sm:p-6">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+          <span>
+            <span className="anton block text-3xl sm:text-4xl">Why does this exist, and why blockchain?</span>
+            <span className="text-sm font-semibold opacity-80">The problem, how it works step by step, and live numbers from the contract.</span>
+          </span>
+          <span className="btn btn-dark shrink-0 !px-3 !py-1 text-sm group-open:hidden">Show</span>
+          <span className="btn btn-ghost hidden shrink-0 !px-3 !py-1 text-sm group-open:inline-flex">Hide</span>
+        </summary>
+        <div className="mt-6 space-y-12">
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <div className="card card-ink overflow-hidden p-5 sm:p-6">
+              <div className="dots pointer-events-none absolute inset-0 opacity-20" />
               <div className="relative">
-                <span className="num text-3xl">0{n}</span>
-                <div className="anton mt-2 text-3xl leading-none">{t(`why${n}` as CopyKey)}</div>
-                <p className="mt-2 font-semibold leading-snug">{t(`why${n}b` as CopyKey)}</p>
+                <div className="eyebrow text-blush">{t("statLabel")}</div>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <div className="anton text-4xl leading-none text-blush">34%</div>
+                    <p className="mt-1 text-sm font-semibold text-canvas/85">of Facebook Marketplace listings tested by TSB were scams.</p>
+                  </div>
+                  <div>
+                    <div className="anton text-4xl leading-none text-mustard">457 of 77,000</div>
+                    <p className="mt-1 text-sm font-semibold text-canvas/85">Pakistani cybercrime complaints (Jan to May 2026) that became registered cases.</p>
+                  </div>
+                </div>
+                <p className="mt-4 text-xs text-canvas/80">Sources: Sky News / TSB (Jan 2024); Express Tribune (Jun 2026).</p>
+                <p className="mt-4 font-semibold text-canvas">{t("heroSub")}</p>
               </div>
             </div>
-          ))}
+            <ChatDemo />
+          </div>
+
+          <section>
+            <h2 className="anton mb-5 text-4xl">{t("howTitle")}</h2>
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              {[1, 2, 3, 4].map((n, i) => (
+                <div key={n} className={`card overflow-hidden p-5 ${STEP_FILLS[i]}`}>
+                  <div className={`${i % 2 ? "dots" : "stripes"} pointer-events-none absolute inset-0 opacity-50`} />
+                  <div className="relative">
+                    <span className="num text-4xl">0{n}</span>
+                    <div className="anton mt-3 text-[27px] leading-[.95]">{t(`how${n}` as CopyKey)}</div>
+                    <p className="mt-2 text-[15px] font-semibold leading-snug opacity-90">{t(`how${n}b` as CopyKey)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <ProofPanel />
+
+          <section>
+            <h2 className="anton mb-5 text-4xl">{t("whyTitle")}</h2>
+            <div className="grid gap-5 md:grid-cols-3">
+              {[1, 2, 3].map((n, i) => (
+                <div key={n} className={`card overflow-hidden p-6 ${["card-mustard", "card-mint", "card-blush"][i]}`}>
+                  <div className="dots pointer-events-none absolute inset-0 opacity-40" />
+                  <div className="relative">
+                    <span className="num text-3xl">0{n}</span>
+                    <div className="anton mt-2 text-3xl leading-none">{t(`why${n}` as CopyKey)}</div>
+                    <p className="mt-2 font-semibold leading-snug">{t(`why${n}b` as CopyKey)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
-      </section>
+      </details>
     </div>
   );
 }

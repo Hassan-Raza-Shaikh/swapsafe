@@ -5,7 +5,6 @@ import { AppProvider } from "@/lib/app";
 import Header from "@/components/Header";
 import Guide from "@/components/Guide";
 import SimBanner from "@/components/SimBanner";
-import Ticker from "@/components/Ticker";
 import Footer from "@/components/Footer";
 import Autopilot from "@/components/Autopilot";
 import FundBanner from "@/components/FundBanner";
@@ -38,7 +37,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" data-skin="serious" className={`${body.variable} ${display.variable}`}>
       <body className="min-h-screen antialiased">
         <AppProvider>
-          <Ticker />
           <Header />
           <SimBanner />
           <FundBanner />

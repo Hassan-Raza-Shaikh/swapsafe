@@ -5,9 +5,10 @@ import type { Address, Hex } from "viem";
 import { useApp } from "@/lib/app";
 import type { CopyKey } from "@/lib/theme";
 import { SELLER_BOT } from "@/lib/config";
-import { State, STATE_KEYS, TxError, type DealView, type Rep, type TLEvent } from "@/lib/types";
+import { State, STATE_KEYS, TxError, type DealView, type Rep, type StageFn, type TLEvent } from "@/lib/types";
 import AiPanel from "./AiPanel";
 import CheatPanel from "./CheatPanel";
+import ChainPanel, { type Tracked } from "./ChainPanel";
 import JuryPanel from "./JuryPanel";
 import Timeline from "./Timeline";
 import HoldButton from "./HoldButton";
@@ -34,6 +35,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
   const [error, setError] = useState<{ msg: string; hash?: Hex } | null>(null);
   const [lastTx, setLastTx] = useState<Hex | null>(null);
   const [reason, setReason] = useState("");
+  const [tracked, setTracked] = useState<Tracked | null>(null);
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
   const [notFound, setNotFound] = useState(false);
   const botRan = useRef<Record<string, boolean>>({});
@@ -120,11 +122,14 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deal?.state, isBuyer, votes.join()]);
 
-  const run = async (label: string, fn: () => Promise<Hex>) => {
+  const run = async (label: string, fn: (st: StageFn) => Promise<Hex>) => {
     setBusy(label);
     setError(null);
+    setTracked({ label, stage: "checking", t0: Date.now() });
+    const st: StageFn = (stage, hash) =>
+      setTracked((x) => (x ? { ...x, stage, hash: hash ?? x.hash, t1: stage === "confirmed" ? Date.now() : x.t1 } : x));
     try {
-      const h = await fn();
+      const h = await fn(st);
       setLastTx(h);
       await load();
       refreshBalance();
@@ -132,6 +137,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     } catch (e) {
       const te = e instanceof TxError ? e : new TxError((e as Error).message);
       setError({ msg: te.reason, hash: te.hash });
+      setTracked((x) => (x ? { ...x, stage: "confirmed", error: te.reason, hash: te.hash ?? x.hash } : x));
     } finally {
       setBusy(null);
     }
@@ -140,7 +146,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
   const pay = async () => {
     if (!deal) return;
     if (!address) await getStarted();
-    await run("pay", () => engine.write("pay", [BigInt(deal.id)], deal.price));
+    await run("pay", (st) => engine.write("pay", [BigInt(deal.id)], deal.price, st));
   };
 
   // Autopilot: pay, then (after the cheat attempt) dispute, with pauses so a viewer can follow.
@@ -158,7 +164,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     } else if (deal.state === State.Shipped && isBuyer && progress.cheated && leftNow > 5 && reason.trim()) {
       key = `dispute:${deal.id}`;
       wait = 4500;
-      act = () => run("dispute", () => engine.write("dispute", [BigInt(deal.id), reason.trim()]));
+      act = () => run("dispute", (st) => engine.write("dispute", [BigInt(deal.id), reason.trim()], undefined, st));
     }
     if (!act || autoDone.current[key]) return;
     document.getElementById("deal-action")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -230,7 +236,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
         </>
       )}
       {deal.state === State.Listed && isSeller && (
-        <button className="btn btn-ghost w-full" disabled={!!busy} onClick={() => run("cancel", () => engine.write("cancel", [BigInt(deal.id)]))}>Cancel listing</button>
+        <button className="btn btn-ghost w-full" disabled={!!busy} onClick={() => run("cancel", (st) => engine.write("cancel", [BigInt(deal.id)], undefined, st))}>Cancel listing</button>
       )}
 
       {!isBuyer && !isSeller && deal.state >= State.Paid && deal.state !== State.Cancelled && (
@@ -259,7 +265,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
           </div>
           {isBuyer && left > 0 && (
             <>
-              <button className="btn btn-primary w-full" disabled={!!busy} onClick={() => run("accept", () => engine.write("accept", [BigInt(deal.id)]))}>
+              <button className="btn btn-primary w-full" disabled={!!busy} onClick={() => run("accept", (st) => engine.write("accept", [BigInt(deal.id)], undefined, st))}>
                 {busy === "accept" ? <Spinner /> : "✅"} {t("acceptBtn")}
               </button>
               <div className="rounded-2xl border-[3px] border-ink bg-blush p-3">
@@ -272,7 +278,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
                     label={t("disputeBtn")}
                     busy={busy === "dispute"}
                     disabled={!!busy || !reason.trim()}
-                    onConfirm={() => run("dispute", () => engine.write("dispute", [BigInt(deal.id), reason.trim()]))}
+                    onConfirm={() => run("dispute", (st) => engine.write("dispute", [BigInt(deal.id), reason.trim()], undefined, st))}
                   />
                 </div>
               </div>
@@ -281,7 +287,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
           {left === 0 && (
             <>
               <p className="text-[15px] font-semibold">{t("windowOver")}</p>
-              <button className="btn btn-ghost w-full" disabled={!!busy} onClick={() => run("claim", () => engine.write("claimAfterTimeout", [BigInt(deal.id)]))}>{t("releaseNow")}</button>
+              <button className="btn btn-ghost w-full" disabled={!!busy} onClick={() => run("claim", (st) => engine.write("claimAfterTimeout", [BigInt(deal.id)], undefined, st))}>{t("releaseNow")}</button>
             </>
           )}
         </>
@@ -364,6 +370,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
     return i < 0 ? [...acc, x] : [...acc.slice(0, i), x, ...acc.slice(i)];
   }, events);
   const timeline = <Timeline events={merged} />;
+  const chain = <ChainPanel deal={deal} tracked={tracked} events={merged} />;
   const cheat = escrowed ? (
     <CheatPanel deal={deal} auto={autopilot && isBuyer && deal.state === State.Shipped && !progress.cheated} onResult={(r) => setExtra((x) => [...x, { kind: "Reverted", detail: r.reason, tx: r.hash, time: Math.floor(Date.now() / 1000) }])} />
   ) : null;
@@ -379,6 +386,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
           {juryFocus && jury ? jury : details}
           <div className="space-y-6 md:hidden">
             {actionCard}
+            {chain}
             <div data-ai-panel><AiPanel ai={ai} /></div>
             {cheat}
           </div>
@@ -388,6 +396,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
         <div className="space-y-6">
           {recap && <div className="hidden md:block">{recap}</div>}
           <div className="hidden md:block">{actionCard}</div>
+          <div className="hidden md:block">{chain}</div>
           <div data-ai-panel className="hidden md:block"><AiPanel ai={ai} /></div>
           <div className="hidden md:block">{cheat}</div>
           {deal.state === State.Listed && <ShareBox deal={deal} />}

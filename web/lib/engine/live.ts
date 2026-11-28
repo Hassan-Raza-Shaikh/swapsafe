@@ -240,7 +240,7 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine & { lis
       return evs;
     },
 
-    async write(fn: WriteFn, args, value) {
+    async write(fn: WriteFn, args, value, onStage) {
       const s = getSigner();
       if (!s) throw new TxError("Get a test wallet first");
       const params = {
@@ -252,21 +252,46 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine & { lis
         account: s.account,
         chain,
       } as const;
+      onStage?.("checking");
       try {
         await publicClient.simulateContract(params);
       } catch (e) {
         throw new TxError(revertReason(e));
       }
       let hash: Hex;
+      onStage?.("signing");
       try {
         hash = await s.wallet.writeContract(params);
       } catch (e) {
         throw new TxError(revertReason(e));
       }
+      onStage?.("sent", hash);
       const rc = await publicClient.waitForTransactionReceipt({ hash });
+      onStage?.("confirmed", hash);
       listCache = null;
       if (rc.status !== "success") throw new TxError("Transaction reverted", hash);
       return hash;
+    },
+
+    async txInfo(hash) {
+      try {
+        const rc = await publicClient.getTransactionReceipt({ hash });
+        const blk = await publicClient.getBlock({ blockNumber: rc.blockNumber }).catch(() => null);
+        return {
+          block: rc.blockNumber,
+          gasUsed: rc.gasUsed,
+          fee: rc.gasUsed * (rc.effectiveGasPrice ?? BigInt(0)),
+          ok: rc.status === "success",
+          from: rc.from,
+          time: blk ? Number(blk.timestamp) : undefined,
+        };
+      } catch {
+        return null;
+      }
+    },
+    async chainHead() {
+      const [block, escrow] = await Promise.all([publicClient.getBlockNumber(), publicClient.getBalance({ address: SWAPSAFE_ADDRESS })]);
+      return { block, escrow };
     },
 
     async botShip(id) {

@@ -85,6 +85,17 @@ export class TxError extends Error {
 
 export type WriteFn = "pay" | "accept" | "dispute" | "createDeal" | "cancel" | "claimAfterTimeout";
 
+export type TxStage = "checking" | "signing" | "sent" | "confirmed";
+export type StageFn = (stage: TxStage, hash?: Hex) => void;
+export interface TxInfo {
+  block: bigint;
+  gasUsed: bigint;
+  fee: bigint; // wei
+  ok: boolean;
+  from: Address;
+  time?: number;
+}
+
 export interface CheatResult {
   reason: string;
   hash?: Hex; // a real reverted tx on the explorer, when available
@@ -100,7 +111,11 @@ export interface Engine {
   votesOf(id: number, jurors: Address[]): Promise<number[]>; // 0 none, 1 refund, 2 release
   reputation(addr: Address): Promise<Rep>;
   timeline(id: number): Promise<TLEvent[]>;
-  write(fn: WriteFn, args: unknown[], value?: bigint): Promise<Hex>;
+  write(fn: WriteFn, args: unknown[], value?: bigint, onStage?: StageFn): Promise<Hex>;
+  /** Receipt facts for a transaction, for the "watch the blockchain" panel. */
+  txInfo(hash: Hex): Promise<TxInfo | null>;
+  /** Latest block and how much AVAX the SwapSafe contract holds right now. */
+  chainHead(): Promise<{ block: bigint; escrow: bigint }>;
   botShip(id: number): Promise<Hex | undefined>;
   botVote(id: number, index: number, reason: string): Promise<Hex | undefined>;
   botCheat(id: number, kind: "accept" | "claim"): Promise<CheatResult>;

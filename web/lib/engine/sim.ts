@@ -28,6 +28,7 @@ type SimState = {
 };
 
 const now = () => Math.floor(Date.now() / 1000);
+const simBlock = () => BigInt(61749086 + Math.floor((Date.now() / 1000 - 1795800000) / 2));
 const fakeHash = (): Hex =>
   ("0x" + Array.from({ length: 64 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("")) as Hex;
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -125,10 +126,15 @@ export function createSimEngine(getMe: () => Address | null): Engine {
       s = load();
       return (s.events[id] || []).map((e) => ({ ...e, amount: e.amount ? BigInt(e.amount) : undefined }));
     },
-    async write(fn: WriteFn, args, value) {
+    async write(fn: WriteFn, args, value, onStage) {
       const me = getMe();
       if (!me) throw new TxError("Get a test wallet first");
-      await delay(1200);
+      onStage?.("checking");
+      await delay(300);
+      onStage?.("signing");
+      await delay(300);
+      onStage?.("sent");
+      await delay(600);
       s = load();
       let h: Hex;
       if (fn === "createDeal") {
@@ -179,7 +185,18 @@ export function createSimEngine(getMe: () => Address | null): Engine {
         }
       }
       save();
+      onStage?.("confirmed", h);
       return h;
+    },
+    async txInfo(hash) {
+      // Simulated receipt with realistic Fuji numbers (gas ~25 nAVAX, ~2 s blocks).
+      const n = parseInt(hash.slice(2, 8), 16);
+      return { block: simBlock() - BigInt(n % 5), gasUsed: BigInt(60000 + (n % 90000)), fee: BigInt(60000 + (n % 90000)) * BigInt(25e9), ok: true, from: ZERO, time: now() };
+    },
+    async chainHead() {
+      s = load();
+      const escrow = s.deals.filter((d) => [State.Paid, State.Shipped, State.Disputed].includes(d.state)).reduce((a, d) => a + BigInt(d.price), BigInt(0));
+      return { block: simBlock(), escrow };
     },
     async botShip(id) {
       await delay(800);

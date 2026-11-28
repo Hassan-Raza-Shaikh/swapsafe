@@ -358,7 +358,12 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
   );
 
   const jury = showJury && jurors.length > 0 ? <JuryPanel deal={deal} jurors={jurors} votes={votes} reason={disputedReason} /> : null;
-  const timeline = <Timeline events={[...events, ...extra]} />;
+  // The blocked cheat attempt is not an on-chain event; slot it in by time (chain events keep their order).
+  const merged = extra.reduce((acc, x) => {
+    const i = acc.findIndex((e) => (e.time ?? 0) > (x.time ?? 0));
+    return i < 0 ? [...acc, x] : [...acc.slice(0, i), x, ...acc.slice(i)];
+  }, events);
+  const timeline = <Timeline events={merged} />;
   const cheat = escrowed ? (
     <CheatPanel deal={deal} auto={autopilot && isBuyer && deal.state === State.Shipped && !progress.cheated} onResult={(r) => setExtra((x) => [...x, { kind: "Reverted", detail: r.reason, tx: r.hash, time: Math.floor(Date.now() / 1000) }])} />
   ) : null;

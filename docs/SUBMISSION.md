@@ -82,7 +82,7 @@ A SwapSafe deal is just a link you can drop into any chat.
 
 ## What's built on Avalanche
 
-- **`SwapSafe.sol`** on Fuji C-Chain: escrow, sealed delivery, random juror selection and voting, timeouts and on-chain reputation, all in one contract (16 Foundry tests).
+- **`SwapSafe.sol`** on Fuji C-Chain: escrow, sealed delivery, random juror selection and voting, timeouts and on-chain reputation, all in one contract (21 Foundry tests). V2 adds a 10% seller deposit, a 0.001 AVAX refundable dispute fee, juror pay for majority votes, a 7-day hold on account deals and a 1.5% protocol fee, all enforced on-chain (verified source on Routescan).
 - **`Faucet.sol`** on Fuji: funds a fresh in-browser burner wallet with test AVAX so judges can try everything with zero setup.
 - Every step of the demo is a real Fuji transaction with a Snowtrace link. A live **"Watch the blockchain"** panel follows each transaction from signing to its block, and a **"Where's the money?"** strip shows buyer → contract → seller.
 - Avalanche's ~1-2 second blocks and low fees are what make a short check window and a live jury vote usable.
@@ -134,10 +134,10 @@ Browser (Next.js app + burner wallet or Core) → SwapSafe and Faucet contracts 
 
 ## Smart contracts (Solidity ^0.8.24, Foundry, OpenZeppelin 5.x)
 
-- **`SwapSafe.sol`** holds the whole deal lifecycle in one contract: `createDeal` → `pay` (money locked) → `markShipped` → `accept` / `claimAfterTimeout` / `dispute` → juror `vote` → refund or release. It also keeps the juror pool (jurors stake `0.01 AVAX` to join) and per-wallet reputation (deals done, disputes won and lost).
+- **`SwapSafe.sol`** holds the whole deal lifecycle in one contract: `createDeal` → `pay` (money locked) → `markShipped` → `accept` / `claimAfterTimeout` / `dispute` → juror `vote` → refund or release. It also keeps the juror pool (jurors stake `0.005 AVAX` to join), seller deposits (10% of the price, locked at listing, slashed on a lost dispute), the 0.001 AVAX buyer dispute fee (refunded if the buyer wins), majority-only juror pay, a 7-day hold for account deals and the 1.5% fee and per-wallet reputation (deals done, disputes won and lost).
 - Every cheat path reverts with a readable message: `"Only buyer"`, `"Wrong amount"`, `"Seller can't buy"`, `"Not a juror"`, `"Already voted"`, `"Inspection window open"`. There is no admin withdraw.
 - **`Faucet.sol`** drips test AVAX to burner wallets (`dripTo(addr)` lets the server fund a zero-balance burner), with a cooldown.
-- 16 Foundry tests cover the happy path, timeout, both dispute outcomes and every revert. `Deploy.s.sol` deploys both contracts, funds and registers three juror bots, and seeds the demo listings.
+- 21 Foundry tests cover the happy path, timeout, both dispute outcomes, deposits, fees, the account hold and every revert. `Deploy.s.sol` deploys both contracts, funds and registers three juror bots, and seeds the demo listings.
 
 ## The "hacky" part: proving who lied without changing the contract
 
@@ -191,7 +191,7 @@ https://swapsafe-delta.vercel.app
 https://testnet.snowtrace.io/address/0x9c8854A9D5081aBA19c593b484964Af55fEb53CB
 ```
 
-**Demo video** (YouTube, Loom or Vimeo): upload `media/swapsafe-demo-fuji-digital.mp4` (81 s real Fuji run of the digital version; the older `swapsafe-demo-fuji.mp4` shows the retired physical-goods version, do not use it) to YouTube as **Unlisted** and paste the link here.
+**Demo video** (YouTube, Loom or Vimeo): upload `media/submission/swapsafe-submission-video.mp4` (2:26, narrated and captioned, real Fuji deal on the V2 contract plus the real Routescan pages for the seal, the failed cheat, the dispute and the deciding vote) to YouTube as **Unlisted**, set `media/submission/youtube-thumbnail.png` as the thumbnail, and paste the link here. Title and description to paste are in `media/submission/YOUTUBE_UPLOAD.md`.
 
 **Cover image** (16:9): `media/submission/cover-16x9.png`
 
@@ -216,6 +216,7 @@ https://testnet.snowtrace.io/address/0x9c8854A9D5081aBA19c593b484964Af55fEb53CB
 ---
 
 ## Still needs you
+0. **Top up the demo funder before judges try it.** The wallet that auto-funds judges (`0xAB530Fd5a5c67F248b59B2200de1894627bDa3Df`) has about 0.025 test AVAX left, enough for one more judge. Paste that address into the official Fuji faucet (https://core.app/tools/testnet-faucet/?subnet=c&token=c) a couple of times. The juror bots have about 0.008 AVAX each, which is fine for now.
 1. **Make the repo public.** The form says code repositories must be public. Run:
    `gh repo edit Hassan-Raza-Shaikh/swapsafe --visibility public --accept-visibility-change-consequences`
 2. **Upload the demo video** to YouTube (Unlisted) and paste the link.

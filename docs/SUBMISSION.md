@@ -88,7 +88,7 @@ A SwapSafe deal is just a link you can drop into any chat.
 - Avalanche's ~1-2 second blocks and low fees are what make a short check window and a live jury vote usable.
 
 **Contracts (Avalanche Fuji, chainId 43113)**
-- SwapSafe: [`0x3CD563eD28222c49512792E59A6814e05c5b221d`](https://testnet.snowtrace.io/address/0x3CD563eD28222c49512792E59A6814e05c5b221d)
+- SwapSafe: [`0x9c8854A9D5081aBA19c593b484964Af55fEb53CB`](https://testnet.snowtrace.io/address/0x9c8854A9D5081aBA19c593b484964Af55fEb53CB)
 - Faucet: [`0x6d04c8853234137de229698e326aecA917a3a273`](https://testnet.snowtrace.io/address/0x6d04c8853234137de229698e326aecA917a3a273)
 
 ## Try it in 60 seconds
@@ -172,7 +172,7 @@ https://github.com/Hassan-Raza-Shaikh/swapsafe
 
 **Deployed contract addresses** (click "Add address" twice):
 ```
-0x3CD563eD28222c49512792E59A6814e05c5b221d
+0x9c8854A9D5081aBA19c593b484964Af55fEb53CB
 ```
 ```
 0x6d04c8853234137de229698e326aecA917a3a273
@@ -188,7 +188,7 @@ https://github.com/Hassan-Raza-Shaikh/swapsafe
 https://swapsafe-delta.vercel.app
 ```
 ```
-https://testnet.snowtrace.io/address/0x3CD563eD28222c49512792E59A6814e05c5b221d
+https://testnet.snowtrace.io/address/0x9c8854A9D5081aBA19c593b484964Af55fEb53CB
 ```
 
 **Demo video** (YouTube, Loom or Vimeo): upload `swapsafe/media/swapsafe-demo-fuji.mp4` to YouTube as **Unlisted** and paste the link here.

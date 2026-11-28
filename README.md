@@ -10,7 +10,7 @@ Send a SwapSafe link in any OLX, Facebook or WhatsApp chat. The buyer's money si
 
 | | |
 |---|---|
-| **Live demo** | `LIVE_URL_TBD` (no wallet needed: click "Try it in 60 seconds") |
+| **Live demo** | https://swapsafe-delta.vercel.app (no wallet needed: click "Try it in 60 seconds") |
 | **Demo video (2 min)** | `VIDEO_URL_TBD` |
 | **SwapSafe contract (Fuji)** | `0x3CD563eD28222c49512792E59A6814e05c5b221d` · [view on explorer](https://testnet.snowtrace.io/address/0x3CD563eD28222c49512792E59A6814e05c5b221d) |
 | **Faucet contract (Fuji)** | `0x6d04c8853234137de229698e326aecA917a3a273` · [view on explorer](https://testnet.snowtrace.io/address/0x6d04c8853234137de229698e326aecA917a3a273) |

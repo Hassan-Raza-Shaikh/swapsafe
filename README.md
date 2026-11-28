@@ -14,7 +14,8 @@ Send a SwapSafe link in any Discord, Facebook or WhatsApp deal for a gift card, 
 |---|---|
 | **Live demo** | https://swapsafe-delta.vercel.app (no wallet needed: click "Try it in 60 seconds") |
 | **Demo video (81 s, real Fuji run)** | [media/swapsafe-demo-fuji-digital.mp4](media/swapsafe-demo-fuji-digital.mp4) ("Play it for me" autopilot, recorded 28 Nov) |
-| **SwapSafe contract (Fuji)** | `0x3CD563eD28222c49512792E59A6814e05c5b221d` · [view on explorer](https://testnet.snowtrace.io/address/0x3CD563eD28222c49512792E59A6814e05c5b221d) |
+| **SwapSafe contract (Fuji)** | `0x9c8854A9D5081aBA19c593b484964Af55fEb53CB` · [view on explorer](https://testnet.snowtrace.io/address/0x9c8854A9D5081aBA19c593b484964Af55fEb53CB) |
+| **SwapSafe V1 (first deploy, kept for history)** | [`0x3CD563eD28222c49512792E59A6814e05c5b221d`](https://testnet.snowtrace.io/address/0x3CD563eD28222c49512792E59A6814e05c5b221d) |
 | **Faucet contract (Fuji)** | `0x6d04c8853234137de229698e326aecA917a3a273` · [view on explorer](https://testnet.snowtrace.io/address/0x6d04c8853234137de229698e326aecA917a3a273) |
 | **Network** | Avalanche Fuji C-Chain, chainId `43113` |
 
@@ -57,13 +58,13 @@ Digital goods are the worst case. Gift cards, game currency, skins and accounts 
 | Question | Answer | Status |
 |---|---|---|
 | Why not just use JazzCash, EasyPaisa or Daraz? | Wallet apps move money, they don't hold it until the code works, and Daraz escrow only works inside Daraz. With SwapSafe no company holds the money: nobody can run off with it, freeze it or lose it, and it works in any chat as a link. | Works today |
-| The buyer says "the code didn't work" but actually used it? | The seal proves exactly which code was sent and when. A redeem *after* the seal means the buyer used it, and the jury pays the seller. A fake dispute will also cost the buyer a fee. | Works today · dispute fee in V2 |
-| The seller sends a code that's already used? | A redeem *before* the seal means it was dead when sent. The seller loses the deal and the buyer is refunded. The lost dispute stays on the seller's wallet permanently, and in V2 the seller also loses their listing deposit. | Works today · deposit in V2 |
-| The seller takes the account back later? | Accounts get a 7-day check window, and shared plans 30 days, before any money is released. A takeback inside the window means a dispute, with the seal as proof. | Any window works today · 7-day minimum enforced in V2 |
+| The buyer says "the code didn't work" but actually used it? | The seal proves exactly which code was sent and when. A redeem *after* the seal means the buyer used it, and the jury pays the seller. Opening a dispute costs the buyer 0.001 AVAX, refunded only if they win. | Works today |
+| The seller sends a code that's already used? | A redeem *before* the seal means it was dead when sent. The seller loses the deal and the buyer is refunded. The lost dispute stays on the seller's wallet permanently, and the seller loses the 10% deposit they locked when listing. | Works today |
+| The seller takes the account back later? | The contract holds account deals for 7 days and nobody can release them early. A takeback inside that week means a dispute, with the seal as proof. | Works today |
 | Can't the seller bribe the jurors? | Jurors are picked at random per dispute from a staked pool, so nobody knows who will judge, and they're paid only when they vote with the majority. The evidence (seal + redeem time) is public, so a bribed vote stands out. | Works today · Chainlink VRF on the roadmap |
 | Normal people don't have crypto. | To try it, they don't need any: the site creates and funds a wallet automatically. For real money: pay in rupees via JazzCash/EasyPaisa, converted to a rupee stablecoin behind the scenes. | Roadmap |
 | Isn't the code public on a blockchain? | No. Only its fingerprint (a hash) goes on-chain, and you can't recover the code from it. The code is published only during a dispute, when it's already dead. | Works today |
-| How does SwapSafe make money? | A 1.5% fee per completed deal, taken from escrow by the contract. | V2 (the demo charges nothing) |
+| How does SwapSafe make money? | A 1.5% fee per completed deal, taken from escrow by the contract. | Works today |
 
 ## Why blockchain, and not a normal escrow service?
 
@@ -253,7 +254,7 @@ npm run dev                        # http://localhost:3000
 
 ## Business model
 
-- **1.5% fee per completed deal**, paid from escrow (V2). Cheaper than losing a Rs 5,000 gift card to a dead code, and cheaper than card-based buyer protection.
+- **1.5% fee per completed deal**, taken from escrow by the contract on release. Cheaper than losing a Rs 5,000 gift card to a dead code, and cheaper than card-based buyer protection.
 - **Juror fee** comes out of that cut, so honest jurors earn for good verdicts.
 - **Embeddable link and API** for classifieds sites, Instagram shops and WhatsApp sellers who want a "Pay with SwapSafe" button.
 
@@ -263,7 +264,7 @@ npm run dev                        # http://localhost:3000
 - **Image AI**: detect stolen or stock photos and compare the delivered item against the listing photos.
 - **Avalanche L1 with gasless wallets**, so buyers never see gas or seed phrases.
 - **Stablecoin and PKR on-ramp**, once Pakistan's virtual asset regulator (PVARA) framework allows it.
-- **Seller bond**: sellers stake a deposit that is slashed when they lose a dispute (needs a contract upgrade).
+- **Seller bond (live)**: sellers lock a 10% deposit that is slashed when they lose a dispute.
 - **Real issuer checks**: verify gift card redeem times through issuer APIs instead of the simulated lookup.
 - **Encrypted delivery**: encrypt the code to the buyer's wallet key so only they can open it, with the hash still public.
 - **Juror reputation and slashing**: jurors who keep voting against the majority lose stake.

@@ -42,13 +42,13 @@ Plus **reputation tied to the wallet** that no one can delete.
 - Why Avalanche: ~1 s finality and low fees make a live jury and short inspection windows usable; Avalanche L1s allow gasless wallets later.
 
 ## Slide 6: Business model and market
-- **1.5% fee per completed deal (V2)**, paid from escrow; jurors are paid from that fee.
+- **1.5% fee per completed deal**, taken from escrow by the contract (live on Fuji).
 - "Pay with SwapSafe" button / API for classifieds sites, Instagram shops and WhatsApp sellers.
 - Go-to-market: start with gift cards, game currency and accounts (the most scammed digital categories), seed with student buy/sell groups at universities.
 - Every used-goods deal between strangers is a potential customer; no government approval needed to start (test asset now, stablecoins and PKR on-ramp once PVARA allows).
 
 ## Slide 7: Roadmap and ask
-- **Next:** Chainlink VRF juror selection, seller deposits and dispute fees (V2), real issuer redeem checks, encrypted delivery to the buyer's wallet, PKR on-ramp, juror slashing.
+- **Next:** Chainlink VRF juror selection, real issuer redeem checks, encrypted delivery to the buyer's wallet, PKR on-ramp, juror slashing.
 - **Then:** Avalanche L1 with gasless, seedless wallets; stablecoin + PKR on-ramp under PVARA.
 - Close: live URL + QR code, contract address, "Buy from strangers, without the scam."
 

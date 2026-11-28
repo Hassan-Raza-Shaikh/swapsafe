@@ -205,6 +205,9 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
   const escrowed = deal.state === State.Paid || deal.state === State.Shipped || deal.state === State.Disputed;
   const showJury = deal.state === State.Disputed || votes.some(Boolean) || deal.state === State.Refunded;
   const lowBalance = balance !== null && balance < deal.price + BigInt("5000000000000000");
+  // V2: account deals are held 7 days so a seller who recovers the account still loses.
+  const accountHold = deal.inspectWindow >= 604800;
+  const clock = left >= 86400 ? `${Math.floor(left / 86400)}d ${Math.floor((left % 86400) / 3600)}h` : left >= 3600 ? `${Math.floor(left / 3600)}h ${Math.floor((left % 3600) / 60)}m` : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
   const scammy = ai?.verdict === "likely_scam";
 
   const actionCard = (
@@ -262,17 +265,21 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
         <>
           <div className={`rounded-2xl border-[3px] border-ink p-3 ${left < 20 ? "bg-tomato" : "bg-mustard"}`}>
             <div className="eyebrow">{t("timeLeft")}</div>
-            <div className="anton text-5xl leading-none">{`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}</div>
+            <div className="anton text-5xl leading-none">{clock}</div>
             <div className="mt-2 h-3 overflow-hidden rounded-full border-2 border-ink bg-canvas">
               <div className="h-full bg-ink transition-all duration-1000" style={{ width: `${(left / Math.max(1, deal.inspectWindow)) * 100}%` }} />
             </div>
-            <p className="mt-2 text-[13px] font-bold">If you do nothing, the contract pays the seller when this hits zero.</p>
+            <p className="mt-2 text-[13px] font-bold">
+              {accountHold
+                ? "Account hold: the contract keeps the money for 7 days, so a seller who pulls the account back with a recovery email still loses. Nobody can release it early."
+                : "If you do nothing, the contract pays the seller when this hits zero."}
+            </p>
           </div>
           {isBuyer && left > 0 && (
             <>
-              <button className="btn btn-primary w-full" disabled={!!busy} onClick={() => run("accept", (st) => engine.write("accept", [BigInt(deal.id)], undefined, st))}>
+              {!accountHold && <button className="btn btn-primary w-full" disabled={!!busy} onClick={() => run("accept", (st) => engine.write("accept", [BigInt(deal.id)], undefined, st))}>
                 {busy === "accept" ? <Spinner /> : <Icon name="check" />} {t("acceptBtn")}
-              </button>
+              </button>}
               <div className="rounded-2xl border-[3px] border-ink bg-blush p-3">
                 <label className="eyebrow mb-1 block" htmlFor="reason">What's wrong?</label>
                 <textarea id="reason" className="field resize-none" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
@@ -285,6 +292,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
                     disabled={!!busy || !reason.trim()}
                     onConfirm={() => run("dispute", (st) => engine.write("dispute", [BigInt(deal.id), reason.trim()], undefined, st))}
                   />
+                  <p className="mt-2 text-[12px] font-semibold opacity-80">Opening a dispute costs 0.001 AVAX. You get it back if the jury agrees with you, so spam disputes cost money and honest ones are free.</p>
                 </div>
               </div>
             </>

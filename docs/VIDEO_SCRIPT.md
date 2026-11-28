@@ -60,4 +60,4 @@
 
 ## Answering the "but what if" questions (for Q&A or a 15-second insert)
 
-Point the camera at the **But what if…?** section on the home page. Each card says whether it works today, is coming in V2, or is on the roadmap. Don't claim V2 features (seller deposit, dispute fee, 7-day minimum, 1.5% fee) as live.
+Point the camera at the **But what if…?** section on the home page. Each card says whether it works today or is on the roadmap. The seller deposit, dispute fee, 7-day account hold and 1.5% fee are all live in the contract now. Only the PKR on-ramp and Chainlink VRF are roadmap.

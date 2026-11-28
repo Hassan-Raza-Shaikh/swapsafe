@@ -19,7 +19,7 @@ export const CATALOG: CatalogItem[] = [
     key: "steam-legit",
     role: "legit",
     title: "Steam Wallet gift card, Rs 5,000",
-    priceAvax: "0.03",
+    priceAvax: "0.01",
     window: 120,
     terms: {
       kind: "digital", delivery: "code", art: "card", artLabel: "Rs 5,000",

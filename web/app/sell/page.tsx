@@ -14,7 +14,7 @@ export default function Sell() {
   const router = useRouter();
   const [title, setTitle] = useState("Google Play gift card, Rs 3,000");
   const [pricePKR, setPricePKR] = useState(2800);
-  const [priceAvax, setPriceAvax] = useState("0.03");
+  const [priceAvax, setPriceAvax] = useState("0.01");
   const [description, setDescription] = useState("Unused Google Play code, Pakistan region. Code is sealed on-chain when I deliver, so you can check it before releasing the money.");
   const [condition, setCondition] = useState("Unused, full balance\nPakistan region\nCode sealed on-chain at delivery");
   const [windowSec, setWindowSec] = useState(120);

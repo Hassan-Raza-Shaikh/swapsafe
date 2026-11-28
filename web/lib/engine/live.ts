@@ -80,7 +80,7 @@ function add(c: DealCache, raw: { data: Hex; topics: Hex[]; blockNumber: bigint;
     const key = `${raw.transactionHash}:${ev.eventName}`;
     const prev = c.logs.get(key);
     c.logs.set(key, {
-      name: ev.eventName,
+      name: String(ev.eventName),
       args: ev.args as unknown as Record<string, unknown>,
       tx: raw.transactionHash,
       block: raw.blockNumber,
@@ -249,6 +249,9 @@ export function createLiveEngine(getSigner: () => Signer | null): Engine & { lis
     async write(fn: WriteFn, args, value, onStage) {
       const s = getSigner();
       if (!s) throw new TxError("Get a test wallet first");
+      // V2: listing locks a seller deposit, opening a dispute costs a small refundable fee.
+      if (value === undefined && (fn === "createDeal" || fn === "createDealKind")) value = await read<bigint>("sellerDeposit", [args[2] as bigint]).catch(() => undefined);
+      if (value === undefined && fn === "dispute") value = await read<bigint>("BUYER_DISPUTE_FEE", []).catch(() => BigInt("1000000000000000"));
       const params = {
         address: SWAPSAFE_ADDRESS,
         abi: SWAPSAFE_ABI,

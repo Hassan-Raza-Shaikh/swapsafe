@@ -90,7 +90,7 @@ export class TxError extends Error {
   }
 }
 
-export type WriteFn = "pay" | "accept" | "dispute" | "createDeal" | "cancel" | "claimAfterTimeout";
+export type WriteFn = "pay" | "accept" | "dispute" | "createDeal" | "createDealKind" | "cancel" | "claimAfterTimeout";
 
 export type TxStage = "checking" | "signing" | "sent" | "confirmed";
 export type StageFn = (stage: TxStage, hash?: Hex) => void;

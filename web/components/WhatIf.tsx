@@ -14,23 +14,23 @@ const QAS: QA[] = [
   {
     icon: "seal",
     q: "What if the buyer says \"the code didn't work\" but actually used it?",
-    a: "The seal proves exactly which code was sent and when. If the issuer shows it was redeemed after the seal, the buyer used it, the jury sees that, and the seller gets paid. Opening a fake dispute will also cost the buyer a small fee.",
+    a: "The seal proves exactly which code was sent and when. If the issuer shows it was redeemed after the seal, the buyer used it, the jury sees that, and the seller gets paid. Opening a dispute also costs the buyer 0.001 AVAX, refunded only if they win, so lying costs money.",
     status: "live",
-    note: "Dispute fee: coming in V2",
+    note: "Dispute fee enforced by the contract",
   },
   {
     icon: "ban",
     q: "What if the seller sends a code that's already used?",
-    a: "Redeemed before the seal means it was dead when the seller sent it. The seller loses the deal, the buyer is refunded, and the lost dispute stays on the seller's wallet forever. In V2 the seller also loses a deposit they put down when listing.",
+    a: "Redeemed before the seal means it was dead when the seller sent it. The seller loses the deal, the buyer is refunded, and the lost dispute stays on the seller's wallet forever. The seller also loses the 10% deposit they locked when listing, split between the buyer and the jurors.",
     status: "live",
-    note: "Seller deposit: coming in V2",
+    note: "Seller deposit enforced by the contract",
   },
   {
     icon: "user",
     q: "What if the seller takes the account back later?",
-    a: "Accounts and subscription slots get a long check window (7 days for accounts, 30 for shared plans) before the money is released. Take it back inside the window and the buyer disputes with the seal as proof.",
+    a: "Account deals are held by the contract for 7 days, and nobody, not even the buyer, can release them early. Take the account back inside that week and the buyer disputes with the seal as proof.",
     status: "live",
-    note: "Any window length works today (the demo uses 2 minutes); V2 enforces a 7-day minimum for accounts",
+    note: "7-day account hold enforced by the contract; gift cards use a short window",
   },
   {
     icon: "gavel",
@@ -56,8 +56,8 @@ const QAS: QA[] = [
     icon: "coins",
     q: "How does SwapSafe make money?",
     a: "A 1.5% fee on each completed deal, taken from escrow by the contract. That's less than the cost of one dead gift card, and far cheaper than card-style buyer protection.",
-    status: "v2",
-    note: "Fee: coming in V2 (the demo charges nothing)",
+    status: "live",
+    note: "1.5% fee taken by the contract on release",
   },
 ];
 
@@ -69,7 +69,7 @@ export default function WhatIf() {
   return (
     <section id="what-if" className="scroll-mt-24">
       <h2 className="anton text-4xl sm:text-5xl">{theme === "funny" ? "Lekin agar…?" : "But what if…?"}</h2>
-      <p className="mb-5 mt-1 max-w-2xl font-semibold opacity-80">The questions everyone asks, answered straight. Each one says whether it works today or is coming next.</p>
+      <p className="mb-5 mt-1 max-w-2xl font-semibold opacity-80">The questions everyone asks, answered straight. Each one says whether it works today or is still on the roadmap.</p>
       <div className="grid items-start gap-3 md:grid-cols-2">
         {QAS.map((x, i) => (
           <details key={i} className="card card-canvas group p-4 !shadow-hard-sm open:bg-white">

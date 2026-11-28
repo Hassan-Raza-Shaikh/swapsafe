@@ -170,7 +170,9 @@ export default function SealPanel({
         {!secret && publicSecret && <Evidence secret={publicSecret} seal={seal} sealTime={sealTime} issuer={issuer} />}
         {!isCode && (
           <p className="text-[13px] font-semibold opacity-80">
-            Accounts and skins get a longer check window ({deal.terms.realWindow || "7 days"} in real use), so a seller who recovers the account later still loses the dispute.
+            {deal.inspectWindow >= 604800
+              ? "This is an account deal, so the contract holds the money for 7 days. A seller who recovers the account during that week still loses the dispute."
+              : `Accounts and skins get a longer check window (${deal.terms.realWindow || "7 days"} in real use), so a seller who recovers the account later still loses the dispute.`}
           </p>
         )}
         {err && <p className="rounded-xl border-2 border-ink bg-tomato p-2 text-sm font-bold">{err}</p>}

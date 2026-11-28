@@ -80,7 +80,7 @@ export async function POST(req: Request) {
         if (!to || !isAddress(to)) return err("Bad address");
         if (!funderKey) return err("Funder not configured", 503);
         const bal = await pub.getBalance({ address: to });
-        if (bal >= parseEther("0.035")) return NextResponse.json({ skipped: true });
+        if (bal >= parseEther("0.02")) return NextResponse.json({ skipped: true });
         const last = recentFunds.get(to.toLowerCase()) || 0;
         if (Date.now() - last < 60_000) return NextResponse.json({ skipped: true });
         recentFunds.set(to.toLowerCase(), Date.now());
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
             h = await client.writeContract({ address: FAUCET_ADDRESS, abi: FAUCET_ABI, functionName: "dripTo", args: [to], chain });
           } catch {
             // Faucet cooldown/empty: fall back to a direct transfer from the funder.
-            h = await client.sendTransaction({ to, value: parseEther("0.05"), chain });
+            h = await client.sendTransaction({ to, value: parseEther("0.025"), chain });
           }
           await pub.waitForTransactionReceipt({ hash: h });
           return h;
@@ -166,12 +166,18 @@ export async function POST(req: Request) {
         const item = openLegit < 2 ? CATALOG[0] : missing;
         if (!item) return NextResponse.json({ skipped: true, open: openLegit });
         lastRestock = now;
+        const price = parseEther(item.priceAvax);
+        // V2: the seller locks a deposit (10%, min 0.001) that is slashed if they lose a dispute.
+        const deposit = (await pub.readContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: "sellerDeposit", args: [price] })) as bigint;
+        // Accounts use the account kind: the contract holds the money 7 days (recovery window).
+        const isAccount = item.terms.delivery === "account";
         const hash = await serial(sellerKey, async () => {
           const h = await client.writeContract({
             address: SWAPSAFE_ADDRESS,
             abi: SWAPSAFE_ABI,
-            functionName: "createDeal",
-            args: [item.title, JSON.stringify(item.terms), parseEther(item.priceAvax), item.window],
+            functionName: isAccount ? "createDealKind" : "createDeal",
+            args: isAccount ? [item.title, JSON.stringify(item.terms), price, item.window, 1] : [item.title, JSON.stringify(item.terms), price, item.window],
+            value: deposit,
             chain,
           });
           await pub.waitForTransactionReceipt({ hash: h });

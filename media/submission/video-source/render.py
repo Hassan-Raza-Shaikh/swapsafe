@@ -96,7 +96,11 @@ def shot_frame(i,t):
         FTS,FN=SRC[sd['src']]; j=max(0,min(len(FTS)-1,bisect.bisect_right(FTS,v)-1)); src=load(FN[j]); scale=1440/src.width
     else:
         src=load('cards/'+sd['img']+'.png'); scale=1
-    x,y,w=lerp(sd['c0'],sd['c1'],ease(u)); h=w*9/16
+    x,y,w=lerp(sd['c0'],sd['c1'],ease(u))
+    dt=t-st
+    if dt<0.45:  # punch-in: start 4% tighter and settle
+        k=1-0.04*(1-ease(dt/0.45)); cx,cy=x+w/2,y+w*9/32; w=w*k; x=cx-w/2; y=cy-w*9/32
+    h=w*9/16
     box=tuple(int(round(c)) for c in (x/scale*1 if False else x, y, x+w, y+h))
     if sd['k']=='site': box=tuple(int(round(c*src.width/1440)) for c in (x,y,x+w,y+h))
     return src.resize((W,H),Image.BICUBIC,box=box)
@@ -111,8 +115,16 @@ def overlays(im,i,t):
         for k,s in enumerate(sc['s']):
             nxt=sc['s'][k+1]['t0'] if k+1<len(sc['s']) else s['t1']+0.25
             if s['t0']-0.05<=t<nxt:
-                c=caption_img(s['cap']); im.paste(c,((W-c.width)//2,H-c.height-46),c)
-                return im
+                c=caption_img(s['cap']); a=ease((t-s['t0']+0.05)/0.22)
+                if a<1:
+                    sc=0.92+0.08*a; c2=c.resize((max(1,int(c.width*sc)),max(1,int(c.height*sc))),Image.BILINEAR)
+                    al=c2.getchannel('A').point(lambda v:int(v*a)); c2.putalpha(al); c=c2
+                im.paste(c,((W-c.width)//2,H-c.height-46+int((1-a)*18)),c)
+                break
+    # progress bar with chapter ticks
+    d=ImageDraw.Draw(im); p=t/TOTAL
+    d.rectangle([0,H-8,W,H],fill=(0,66,80)); d.rectangle([0,H-8,int(W*p),H],fill=(255,200,87))
+    for sc in scenes[1:]: x=int(W*sc['t0']/TOTAL); d.rectangle([x-1,H-8,x+1,H],fill=(239,225,219))
     return im
 XF=0.28
 def frame(t):
@@ -133,6 +145,14 @@ if __name__=='__main__':
     for sc in scenes:
         for s in sc['s']:
             a,_=sf.read(s['file']); i0=int(s['t0']*sr); vo[i0:i0+len(a)]+=a
+    rng=np.random.default_rng(1)
+    for st_ in ST[1:]:
+        L=int(0.35*sr); n_=rng.standard_normal(L); tt=np.arange(L)/sr
+        env=np.sin(np.pi*tt/0.35)**2
+        # crude band sweep: differentiate + smooth
+        b=np.convolve(n_,np.ones(6)/6,'same')*env*0.035
+        i0=int((st_-0.18)*sr)
+        if i0>0: vo[i0:i0+L]+=b[:len(vo)-i0]
     sf.write('vo_track.wav',vo,sr)
     p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',
         '-i','vo_track.wav','-i','music.wav',

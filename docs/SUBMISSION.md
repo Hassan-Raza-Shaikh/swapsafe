@@ -191,7 +191,11 @@ https://swapsafe-delta.vercel.app
 https://testnet.snowtrace.io/address/0x9c8854A9D5081aBA19c593b484964Af55fEb53CB
 ```
 
-**Demo video** (YouTube, Loom or Vimeo): upload `media/submission/swapsafe-submission-video.mp4` (2:26, narrated and captioned, real Fuji deal on the V2 contract plus the real Routescan pages for the seal, the failed cheat, the dispute and the deciding vote) to YouTube as **Unlisted**, set `media/submission/youtube-thumbnail.png` as the thumbnail, and paste the link here. Title and description to paste are in `media/submission/YOUTUBE_UPLOAD.md`.
+**Demo video** (YouTube, Loom or Vimeo):
+```
+https://youtu.be/RB3aKF8yqGU
+```
+(2:28, narrated and captioned, a real Fuji deal on the V2 contract plus the Routescan pages for the seal, the failed cheat, the dispute and the deciding vote. Source file: `media/submission/swapsafe-submission-video.mp4`.)
 
 **Cover image** (16:9): `media/submission/cover-16x9.png`
 
@@ -219,7 +223,7 @@ https://testnet.snowtrace.io/address/0x9c8854A9D5081aBA19c593b484964Af55fEb53CB
 0. **Top up the demo funder before judges try it.** The wallet that auto-funds judges (`0xAB530Fd5a5c67F248b59B2200de1894627bDa3Df`) has about 0.025 test AVAX left, enough for one more judge. Paste that address into the official Fuji faucet (https://core.app/tools/testnet-faucet/?subnet=c&token=c) a couple of times. The juror bots have about 0.008 AVAX each, which is fine for now.
 1. **Make the repo public.** The form says code repositories must be public. Run:
    `gh repo edit Hassan-Raza-Shaikh/swapsafe --visibility public --accept-visibility-change-consequences`
-2. **Upload the demo video** to YouTube (Unlisted) and paste the link.
+2. ~~Upload the demo video~~ Done: https://youtu.be/RB3aKF8yqGU. Paste it in the Demo video field.
 3. **Invite teammates** to the project after you create it (the hub says teammates join by invite).
 4. Optional: the scam check is running on the rule-based fallback right now. Adding `GEMINI_API_KEY` in Vercel turns the real AI on.
 5. Press **Create project**, then **Submit** to the event. I haven't submitted anything.

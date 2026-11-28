@@ -50,7 +50,7 @@ export default function Sell() {
 
   const field = "field mt-1";
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <div className="card card-canvas space-y-4 p-5 sm:p-6">
         <div>
           <h1 className="anton text-5xl leading-none">{t("sellTitle")}</h1>

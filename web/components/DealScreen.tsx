@@ -368,7 +368,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
   return (
     <div className="space-y-5">
       <Link href="/" className="btn btn-ghost !py-1.5 text-sm">← {t("backToListings")}</Link>
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           {recap && <div className="md:hidden">{recap}</div>}
           {juryFocus && jury ? jury : details}

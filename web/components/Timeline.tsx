@@ -1,10 +1,11 @@
 "use client";
 import { useApp } from "@/lib/app";
+import Icon, { type IconName } from "./Icon";
 import type { TLEvent } from "@/lib/types";
 import { avax, short, TxLink } from "./ui";
 
-const ICON: Record<string, string> = {
-  Created: "📝", Paid: "🔒", Shipped: "🔏", Released: "✅", Disputed: "🧱", Voted: "⚖️", Refunded: "💸", Cancelled: "✖️", Reverted: "🚫",
+const ICON: Record<string, IconName> = {
+  Created: "file", Paid: "lock", Shipped: "seal", Released: "check", Disputed: "gavel", Voted: "scale", Refunded: "refund", Cancelled: "x", Reverted: "ban",
 };
 
 function label(e: TLEvent, t: ReturnType<typeof useApp>["t"]) {
@@ -38,7 +39,7 @@ export default function Timeline({ events }: { events: TLEvent[] }) {
       <ol className="relative mt-4 space-y-4 border-l-[3px] border-ink pl-6">
         {events.map((e, i) => (
           <li key={i} className={`fade-up relative ${e.kind === "Reverted" ? "font-bold text-bad" : ""}`}>
-            <span className={`absolute -left-[42px] grid h-8 w-8 place-items-center rounded-full border-[3px] border-ink text-sm ${e.kind === "Reverted" ? "bg-tomato" : e.kind === "Refunded" || e.kind === "Released" ? "bg-mint" : "bg-blush"}`}>{ICON[e.kind]}</span>
+            <span className={`absolute -left-[42px] grid h-8 w-8 place-items-center rounded-full border-[3px] border-ink text-sm ${e.kind === "Reverted" ? "bg-tomato" : e.kind === "Refunded" || e.kind === "Released" ? "bg-mint" : "bg-blush"}`}><Icon name={ICON[e.kind]} size={15} /></span>
             <div className="text-[15px] font-semibold leading-snug">{label(e, t)}</div>
             <div className="mt-0.5 flex gap-3">
               {e.time && <span className="text-xs font-semibold opacity-60">{new Date(e.time * 1000).toLocaleTimeString()}</span>}

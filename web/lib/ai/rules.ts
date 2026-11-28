@@ -8,7 +8,11 @@ import type { ScamCheckRequest, ScamCheckResponse, Verdict } from "./types";
 const MARKET_PKR: { match: RegExp; price: number; label: string }[] = [
   { match: /netflix/i, price: 1100, label: "Netflix Premium month" },
   { match: /spotify/i, price: 500, label: "Spotify Premium month" },
-  { match: /6000\s*uc|pubg.*uc/i, price: 16000, label: "6000 PUBG UC" },
+  { match: /6000\s*uc/i, price: 16000, label: "6000 PUBG UC" },
+  { match: /660\s*uc/i, price: 2700, label: "660 PUBG UC" },
+  { match: /youtube premium/i, price: 3500, label: "year of a YouTube Premium family slot" },
+  { match: /google play.*3,?000/i, price: 3000, label: "Rs 3,000 Google Play card" },
+  { match: /canva pro/i, price: 4000, label: "year of Canva Pro" },
   { match: /steam wallet.*5,?000|5,?000.*steam/i, price: 5000, label: "Rs 5,000 Steam card" },
   { match: /valorant.*(account|immortal)/i, price: 35000, label: "high-rank Valorant account" },
   { match: /asiimov/i, price: 30000, label: "AWP Asiimov" },
@@ -110,7 +114,7 @@ export function ruleHits(req: ScamCheckRequest): Hit[] {
   const completed = req.sellerRep?.completed ?? 0;
   const lost = req.sellerRep?.disputesLost ?? 0;
   const age = req.sellerAgeDays ?? 0;
-  if (completed === 0 && age < 3) {
+  if ((completed === 0 && age < 3) || (completed <= 1 && age < 7)) {
     hits.push({
       id: "new_seller",
       weight: 15,
@@ -133,7 +137,7 @@ export function ruleHits(req: ScamCheckRequest): Hit[] {
     hits.push({
       id: "vague",
       weight: 10,
-      reason: "Condition is vague: no details on battery, scratches, box or warranty.",
+      reason: "Details are vague: no clear description of exactly what you get, the region, or any guarantee.",
       funny: "\"Condition theek hai\"? Khala ko details chahiye, kahaniyan nahi.",
     });
   }
@@ -148,8 +152,18 @@ export function ruleHits(req: ScamCheckRequest): Hit[] {
     });
   }
 
+  // 5c. Shared family/team plan slots: the seller controls the plan and can remove you
+  if (/(family (slot|plan|invite)|team (seat|invite)|shared plan)/i.test(t) && (req.sellerRep?.completed ?? 0) < 3) {
+    hits.push({
+      id: "shared_slot",
+      weight: 20,
+      reason: "A slot in someone else's family or team plan: the seller can remove you later, and this seller has very few completed deals. Use a long check window.",
+      funny: "Family slot? Khala ke family WhatsApp group se bhi log nikaal diye jaate hain.",
+    });
+  }
+
   // 6. "Brand new sealed" at a used/low price
-  if (/(brand new|box pack|sealed|non[- ]?pta.*new)/i.test(t) && m && priceInPkr(req) / m.price < 0.6) {
+  if (/(brand new|box pack|sealed (pack|box)|non[- ]?pta.*new)/i.test(t) && m && priceInPkr(req) / m.price < 0.6) {
     hits.push({
       id: "new_too_cheap",
       weight: 10,

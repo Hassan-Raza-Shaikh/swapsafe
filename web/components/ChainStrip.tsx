@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
+import Icon, { type IconName } from "./Icon";
 import { formatEther } from "viem";
 import { useApp } from "@/lib/app";
 
 const STEPS: [string, string, string][] = [
-  ["✍️", "Your browser signs", "Pressing Pay creates a transaction signed with your wallet's private key. Nobody can fake it."],
-  ["📡", "The network checks it", "Avalanche nodes run the SwapSafe contract's rules. Break a rule and it's rejected."],
-  ["🧱", "It lands in a block", "About every 2 seconds a new block is added. Once your transaction is in, it can't be changed."],
-  ["🔐", "The contract holds the money", "Not us, not the seller. The code releases it only by its rules."],
+  ["pen", "Your browser signs", "Pressing Pay creates a transaction signed with your wallet's private key. Nobody can fake it."],
+  ["signal", "The network checks it", "Avalanche nodes run the SwapSafe contract's rules. Break a rule and it's rejected."],
+  ["blocks", "It lands in a block", "About every 2 seconds a new block is added. Once your transaction is in, it can't be changed."],
+  ["vault", "The contract holds the money", "Not us, not the seller. The code releases it only by its rules."],
 ];
 
 /** Home-page explainer: what the blockchain actually does, with the live block height ticking. */
@@ -39,7 +40,7 @@ export default function ChainStrip() {
           {STEPS.map(([icon, title, body], i) => (
             <li key={i} className="rounded-2xl border-[3px] border-canvas/40 p-3">
               <div className="flex items-center gap-2">
-                <span className="text-2xl" aria-hidden>{icon}</span>
+                <Icon name={icon as IconName} size={24} />
                 <span className="anton text-xl leading-none">{title}</span>
               </div>
               <p className="mt-1.5 text-[14px] font-semibold leading-snug text-canvas/85">{body}</p>

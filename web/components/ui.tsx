@@ -48,18 +48,3 @@ export function Spinner() {
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function emojiFor(title: string, fallback?: string) {
-  if (fallback) return fallback;
-  const t = title.toLowerCase();
-  if (/gift ?card|steam wallet|google play/.test(t)) return "🎁";
-  if (/netflix|spotify|subscription/.test(t)) return "📺";
-  if (/skin|awp|cs2/.test(t)) return "🔫";
-  if (/valorant|pubg|account/.test(t)) return "🎮";
-  if (/iphone|samsung|phone|pixel|redmi/.test(t)) return "📱";
-  if (/ps5|playstation|xbox|console/.test(t)) return "🎮";
-  if (/macbook|laptop|dell|hp /.test(t)) return "💻";
-  if (/honda|bike|cd70|motorcycle|yamaha/.test(t)) return "🏍️";
-  if (/car|corolla|civic|suzuki/.test(t)) return "🚗";
-  if (/watch/.test(t)) return "⌚";
-  return "📦";
-}

@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useApp } from "@/lib/app";
 import { STATE_KEYS, State, type DealView } from "@/lib/types";
-import { avax, emojiFor, pkr, RiskBadge } from "./ui";
+import { avax, pkr, RiskBadge } from "./ui";
+import ItemArt from "./ItemArt";
 import { useScam } from "./useScam";
 
 const FILLS = ["card-blush", "card-canvas", "card-teal", "card-mist", "card-ink", "card-mint"];
@@ -22,7 +23,7 @@ export default function DealCard({ deal, index = 0 }: { deal: DealView; index?: 
       <div className={`${index % 2 ? "dots" : "stripes"} pointer-events-none absolute inset-0 opacity-60`} />
       <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-end gap-2.5">
-          <div className="grid h-20 w-20 place-items-center rounded-2xl border-[3px] border-ink bg-white text-5xl">{emojiFor(deal.title, deal.terms.emoji)}</div>
+          <ItemArt deal={deal} size={80} />
           <span className="num text-2xl">{String(deal.id + 1).padStart(2, "0")}</span>
         </div>
         <div className="ml-auto flex flex-col items-end gap-2">

@@ -31,6 +31,8 @@ You do not need a wallet, AVAX, or any setup. Short on time? Click **▶ Play it
 7. Press and hold **"Code is dead!"** to open a dispute. The code goes on-chain with the dispute, so anyone can re-check it against the seal. Three random jurors see the evidence and vote, and the refund lands back in your wallet.
 8. Open the seller's profile: the lost dispute is now on their record permanently.
 
+**What's for sale:** Steam and Google Play gift cards, PUBG UC vouchers, a Valorant account, a CS2 skin, a Canva Pro team seat, a YouTube Premium family slot (the AI says "be careful": a new seller with a shared plan) and a "lifetime Netflix" scam. Each item card is drawn art, with no brand logos.
+
 Every step is a real Fuji transaction with an explorer link. Along the way the app shows a **"where's the money"** strip (buyer → contract → seller), a short **"what just happened on-chain"** note after each step, and an end-of-demo recap listing every transaction. Listings restock automatically, so every judge gets a fresh gift card to buy. A live **Watch the blockchain** panel follows each transaction from signing to its block.
 
 **No contracts reachable?** Add `?sim=1` to the URL (or run the app without deployed contracts) and the site runs an in-browser simulator with exactly the same rules. Add `?theme=funny` to see the **"Pakka Deal"** skin (Khala Shak, the Fraudia meter, the Panchayat jury).
@@ -44,7 +46,6 @@ Online buying between strangers runs on trust, and in Pakistan that trust is bro
 - FIA received about **18,000 e-fraud applications** in a year. Cases grow 15 to 20% a year, but only **3 to 5% get registered**. ([Express Tribune, Jan 2025](https://tribune.com.pk/story/2523625/online-shopping-frauds-bedevil-buyers-1))
 - More than **77,000 cybercrime complaints** were filed in the first five months of 2026, with online shopping scams among the most common. Only 457 became registered cases. ([Express Tribune, Jun 2026](https://tribune.com.pk/story/2615530/cybercrime-wave-exposes-online-security-gaps))
 - **55% of Pakistanis** surveyed experienced a financial scam in the past year, and 44% of those scams started on social media. ([Daily Times, Jun 2026](https://dailytimes.com.pk/1505735/55-of-pakistanis-report-financial-scam-experiences/))
-- The classic pattern: a WhatsApp group sells a Rs350,000 phone for Rs50,000, takes half upfront by EasyPaisa, then a fake courier asks for the rest. ([Loksujag](https://loksujag.com/story/online-frauds-gujran-wala-eng))
 - Globally, TSB found **34% of Facebook Marketplace listings** it tested were scams. Meta's answer: "we don't facilitate payments or shipping." ([Sky News via Yahoo, Jan 2024](https://uk.news.yahoo.com/more-third-facebook-marketplace-ads-123800971.html)) About **13% of US adults** have fallen for a social-marketplace scam. ([Norton, 2026](https://us.norton.com/blog/research/marketplace-scam-statistics))
 
 Digital goods are the worst case. Gift cards, game currency, skins and accounts are sold in Discord servers, Facebook groups and WhatsApp chats that never hold the money, delivery is instant and invisible, and afterwards it's one person's word against the other's: "the code was already used" versus "you used it yourself". So the buyer either pays first and hopes, or the seller sends the code first and hopes.
@@ -237,7 +238,7 @@ npm run dev                        # http://localhost:3000
 
 ## Business model
 
-- **1 to 2% fee per completed deal**, paid from escrow. Cheaper than losing Rs50,000 to a fake courier, and cheaper than card-based buyer protection.
+- **1 to 2% fee per completed deal**, paid from escrow. Cheaper than losing a Rs 5,000 gift card to a dead code, and cheaper than card-based buyer protection.
 - **Juror fee** comes out of that cut, so honest jurors earn for good verdicts.
 - **Embeddable link and API** for classifieds sites, Instagram shops and WhatsApp sellers who want a "Pay with SwapSafe" button.
 

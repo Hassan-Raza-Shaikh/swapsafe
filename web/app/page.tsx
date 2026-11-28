@@ -1,5 +1,6 @@
 "use client";
 import { PlayForMe } from "@/components/Autopilot";
+import Icon, { type IconName } from "@/components/Icon";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/app";
@@ -17,9 +18,9 @@ const STEP_FILLS = ["card-teal", "card-blush", "card-canvas", "card-ink"];
 
 // The whole idea in three lines.
 const SIMPLE: [string, string, string][] = [
-  ["🔒", "You pay the contract", "Not the seller. Your money waits in escrow on Avalanche."],
-  ["🔏", "The code arrives sealed", "Its fingerprint is locked on-chain, so nobody can later swap the story."],
-  ["⚖️", "Dead code? Jury decides", "The seal plus the redeem time show who lied. The contract refunds you."],
+  ["lock", "You pay the contract", "Not the seller. Your money waits in escrow on Avalanche."],
+  ["seal", "The code arrives sealed", "Its fingerprint is locked on-chain, so nobody can later swap the story."],
+  ["scale", "Dead code? Jury decides", "The seal plus the redeem time show who lied. The contract refunds you."],
 ];
 
 export default function Home() {
@@ -92,7 +93,7 @@ export default function Home() {
         <ol className="grid gap-4 sm:grid-cols-3">
           {SIMPLE.map(([icon, title, body], i) => (
             <li key={i} className={`card fade-up flex items-start gap-3 p-4 ${["card-teal", "card-blush", "card-mint"][i]}`} style={{ animationDelay: `${0.2 + i * 0.08}s` }}>
-              <span className="text-3xl" aria-hidden>{icon}</span>
+              <Icon name={icon as IconName} size={30} className="mt-0.5" />
               <span>
                 <span className="anton block text-2xl leading-none">{title}</span>
                 <span className="mt-1 block text-[15px] font-semibold leading-snug opacity-90">{body}</span>
@@ -123,7 +124,7 @@ export default function Home() {
           const digital = deals.filter((d) => d.terms.kind === "digital" || (me && d.buyer.toLowerCase() === me));
           const forSale = digital.filter((d) => d.state === State.Listed);
           const mine = digital.filter((d) => d.state !== State.Listed && me && d.buyer.toLowerCase() === me).sort((a, b) => b.id - a.id);
-          const recent = digital.filter((d) => d.state !== State.Listed && !mine.includes(d)).sort((a, b) => b.id - a.id).slice(0, 6);
+          const recent = digital.filter((d) => d.state !== State.Listed && d.state !== State.Cancelled && !mine.includes(d)).sort((a, b) => b.id - a.id).slice(0, 6);
           const grid = (ds: typeof deals) => (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {ds.map((d) => <DealCard key={d.id} deal={d} index={d.id} />)}

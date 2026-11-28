@@ -30,6 +30,10 @@ export interface Terms {
   kind?: "digital" | "physical";
   delivery?: "code" | "account" | "skin";
   realWindow?: string;
+  art?: string;
+  artLabel?: string;
+  /** Seller history the listing claims (used for demo-bot listings, whose on-chain record includes judges' test disputes). */
+  sellerRep?: { completed: number; disputesLost: number };
 }
 
 export interface DealView {
@@ -143,6 +147,9 @@ export function parseTerms(uri: string): Terms {
         kind: j.kind === "digital" ? "digital" : "physical",
         delivery: ["code", "account", "skin"].includes(j.delivery) ? j.delivery : undefined,
         realWindow: typeof j.realWindow === "string" ? j.realWindow : undefined,
+        art: typeof j.art === "string" ? j.art : undefined,
+        artLabel: typeof j.artLabel === "string" ? j.artLabel : undefined,
+        sellerRep: j.sellerRep && typeof j.sellerRep.completed === "number" ? { completed: j.sellerRep.completed, disputesLost: Number(j.sellerRep.disputesLost) || 0 } : undefined,
       };
     } catch {
       /* fall through */

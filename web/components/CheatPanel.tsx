@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Icon from "./Icon";
 import { useApp } from "@/lib/app";
 import type { CheatResult, DealView } from "@/lib/types";
 import { Spinner, TxLink } from "./ui";
@@ -55,20 +56,20 @@ export default function CheatPanel({ deal, onResult, auto }: { deal: DealView; o
       <div className="stripes pointer-events-none absolute inset-0 opacity-60" />
       <div className="relative space-y-3 p-5">
         <div className="anton flex items-center gap-2 text-2xl">
-          <span aria-hidden>{theme === "funny" ? "🦹" : "🕵️"}</span> {t("sellerMode")}
+          <Icon name="mask" size={24} /> {t("sellerMode")}
         </div>
         <p className="text-[15px] font-semibold">{t("sellerModeHint")}</p>
         <div className="flex flex-wrap gap-2">
           <button className="btn btn-dark text-sm" disabled={!!busy} onClick={() => go("accept")}>
-            {busy === "accept" ? <Spinner /> : "💰"} {t("withdrawEarly")}
+            {busy === "accept" ? <Spinner /> : <Icon name="wallet" />} {t("withdrawEarly")}
           </button>
           <button className="btn btn-ghost text-sm" disabled={!!busy} onClick={() => go("claim")}>
-            {busy === "claim" ? <Spinner /> : "⏱️"} {t("claimEarly")}
+            {busy === "claim" ? <Spinner /> : <Icon name="timer" />} {t("claimEarly")}
           </button>
         </div>
         {res && (
           <div className="shake rounded-2xl border-[3px] border-ink bg-tomato p-4">
-            <div className="anton text-2xl">🚫 {t("blocked")}</div>
+            <div className="anton flex items-center gap-2 text-2xl"><Icon name="ban" size={24} /> {t("blocked")}</div>
             <div className="mono mt-1 text-sm font-bold">revert(&quot;{res.reason}&quot;)</div>
             <p className="mt-1 text-[13px] font-semibold">{t("blockedSub")}</p>
             <div className="mt-3 rounded-xl border-[3px] border-ink bg-ink p-3 text-canvas">

@@ -15,7 +15,7 @@ export default function Profile({ params }: { params: { address: Address } }) {
   useEffect(() => {
     let live = true;
     engine.reputation(a).then((r) => live && setRep(r)).catch(() => {});
-    engine.listDeals().then((ds) => live && setDeals(ds.filter((d) => [d.seller, d.buyer].some((x) => x.toLowerCase() === a.toLowerCase())))).catch(() => {});
+    engine.listDeals().then((ds) => live && setDeals(ds.filter((d) => (d.terms.kind === "digital" || d.buyer.toLowerCase() === a.toLowerCase()) && [d.seller, d.buyer].some((x) => x.toLowerCase() === a.toLowerCase())))).catch(() => {});
     return () => {
       live = false;
     };

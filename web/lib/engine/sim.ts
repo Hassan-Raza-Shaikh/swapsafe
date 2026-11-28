@@ -7,7 +7,7 @@ import { secretFor, sealNote } from "../seal";
 import { safeGet, safeSet } from "../burner";
 import { parseTerms, State, TxError, type DealView, type Engine, type Rep, type TLEvent, type WriteFn } from "../types";
 
-const KEY = "swapsafe.sim.v4";
+const KEY = "swapsafe.sim.v5";
 const SIM_SEED = "swapsafe-sim";
 const SELLER_BOT = "0x8f3A21c9E4b07D5e6A1f92C3b8D04e7F15a6C2d9" as Address;
 const FRESH_SELLER = "0xD4e61B07a9C3f25E8b10c7A4F3d9E2b58C06a1F7" as Address; // 1-day-old account
@@ -37,7 +37,7 @@ const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const lc = (a: string) => a.toLowerCase();
 
 function seed(): SimState {
-  const items = [CATALOG[0], CATALOG[2], CATALOG[1], CATALOG[3], CATALOG[0]];
+  const items = [...CATALOG, CATALOG[0]];
   const deals: SimDeal[] = items.map((l, id) => ({
     id,
     seller: (l.terms.sellerAgeDays ?? 99) <= 1 ? FRESH_SELLER : SELLER_BOT,

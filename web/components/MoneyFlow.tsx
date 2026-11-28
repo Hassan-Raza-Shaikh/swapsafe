@@ -1,5 +1,6 @@
 "use client";
 import { useApp } from "@/lib/app";
+import Icon from "./Icon";
 import { State } from "@/lib/types";
 import { avax } from "./ui";
 
@@ -9,9 +10,9 @@ export default function MoneyFlow({ state, price }: { state: State; price: bigin
   const at =
     state === State.Listed || state === State.Cancelled || state === State.Refunded ? 0 : state === State.Released ? 2 : 1;
   const nodes = [
-    { k: "Buyer", e: "🧑", fill: "bg-blush" },
-    { k: theme === "funny" ? "Tijori" : "Contract", e: "🔐", fill: "bg-teal text-canvas" },
-    { k: "Seller", e: "🧑‍💼", fill: "bg-mustard" },
+    { k: "Buyer", e: "user" as const, fill: "bg-blush" },
+    { k: theme === "funny" ? "Tijori" : "Contract", e: "vault" as const, fill: "bg-teal text-canvas" },
+    { k: "Seller", e: "store" as const, fill: "bg-mustard" },
   ];
   const note =
     state === State.Listed
@@ -31,7 +32,7 @@ export default function MoneyFlow({ state, price }: { state: State; price: bigin
         {nodes.map((n, i) => (
           <div key={n.k} className="relative flex flex-col items-center gap-1">
             <div className={`grid h-11 w-11 place-items-center rounded-full border-[3px] border-ink text-xl ${n.fill} ${i === at ? "shadow-hard-sm" : "opacity-50"}`}>
-              {n.e}
+              <Icon name={n.e} size={22} />
             </div>
             <div className="anton text-sm">{n.k}</div>
             <span key={state} className={`rounded-full border-2 border-ink px-2 text-[11px] font-bold ${i === at ? "pop bg-mint" : "invisible"}`}>

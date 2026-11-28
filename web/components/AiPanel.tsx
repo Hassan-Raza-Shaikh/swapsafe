@@ -1,5 +1,6 @@
 "use client";
 import { useApp } from "@/lib/app";
+import Icon from "./Icon";
 import type { ScamCheckResponse } from "@/lib/ai/types";
 import { RiskBadge } from "./ui";
 
@@ -13,7 +14,7 @@ export default function AiPanel({ ai }: { ai: ScamCheckResponse | null }) {
       <div className="relative p-5">
         <div className="flex items-center justify-between gap-3">
           <div className="anton flex items-center gap-2 text-2xl">
-            <span aria-hidden>{theme === "funny" ? "🧕" : "🤖"}</span> {t("aiLabel")}
+            <Icon name="spark" size={22} /> {t("aiLabel")}
           </div>
           <RiskBadge verdict={ai?.verdict} score={ai?.score} loading={!ai} />
         </div>

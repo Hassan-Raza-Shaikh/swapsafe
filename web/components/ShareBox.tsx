@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Icon from "./Icon";
 import { useApp } from "@/lib/app";
 import type { DealView } from "@/lib/types";
 import { pkr } from "./ui";
@@ -31,7 +32,7 @@ export default function ShareBox({ deal }: { deal: DealView }) {
           <button className="btn btn-dark !px-3 !py-1 text-xs" onClick={copy}>{copied ? "Copied ✓" : "Copy"}</button>
         </div>
         <a className="btn btn-ghost mt-3 w-full text-sm" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
-          💬 Share on WhatsApp
+          <Icon name="chat" size={16} /> Share on WhatsApp
         </a>
       </div>
     </div>

@@ -15,9 +15,20 @@ export function secretFor(seed: string, dealId: number, title: string): string {
   const h = keccak256(toBytes(`${seed}:${dealId}`));
   const chars = Array.from({ length: 15 }, (_, i) => ALPHA[parseInt(h.slice(2 + i * 2, 4 + i * 2), 16) % ALPHA.length]).join("");
   const g = (a: number) => chars.slice(a, a + 5);
+  if (/youtube|family/i.test(title)) return `family invite: yt.example/join/${g(0)}${g(5)}`.toLowerCase();
+  if (/canva|team seat/i.test(title)) return `team invite: canva.example/join/${g(0)}${g(5)}`.toLowerCase();
   if (/valorant|account|netflix/i.test(title)) return `login: player${parseInt(h.slice(40, 46), 16) % 9000 + 1000}@proton.me  pass: ${g(0)}-${g(5)}`;
   if (/cs2|skin|awp/i.test(title)) return `Steam trade offer #${(parseInt(h.slice(30, 40), 16) % 9_000_000_000) + 1_000_000_000}`;
+  if (/pubg|uc\b/i.test(title)) return `UC-${g(0)}${g(5)}-${g(10)}`;
+  if (/google play/i.test(title)) return `GPLAY-${g(0)}-${g(5)}-${g(10)}`;
   return `STEAM-${g(0)}-${g(5)}-${g(10)}`;
+}
+
+/** Who you'd ask "was this code already used, and when?" */
+export function issuerName(title: string) {
+  if (/google play/i.test(title)) return "Google Play";
+  if (/pubg|uc\b/i.test(title)) return "the UC redeem site";
+  return "Steam";
 }
 
 /** First code-looking thing in a dispute reason, for the jury's hash check. */

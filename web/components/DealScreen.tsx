@@ -16,7 +16,9 @@ import MoneyFlow from "./MoneyFlow";
 import Recap from "./Recap";
 import ShareBox from "./ShareBox";
 import SealPanel, { useSeal } from "./SealPanel";
-import { AddrLink, avax, emojiFor, pkr, sleep, Spinner, TxLink } from "./ui";
+import { AddrLink, avax, pkr, sleep, Spinner, TxLink } from "./ui";
+import ItemArt from "./ItemArt";
+import Icon from "./Icon";
 import { useScam } from "./useScam";
 import { useDemoTargets } from "./Guide";
 
@@ -213,7 +215,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
       </div>
       <MoneyFlow state={deal.state} price={deal.price} />
       <div key={deal.state} className="fade-up rounded-2xl border-[3px] border-dashed border-ink/60 p-3">
-        <div className="eyebrow opacity-80">⛓ {t("onchainLabel")}</div>
+        <div className="eyebrow flex items-center gap-1 opacity-80"><Icon name="chain" size={14} /> {t("onchainLabel")}</div>
         <p className="mt-1 text-[14px] font-semibold leading-snug">{t(`oc_${State[deal.state]}` as CopyKey)}</p>
       </div>
 
@@ -269,7 +271,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
           {isBuyer && left > 0 && (
             <>
               <button className="btn btn-primary w-full" disabled={!!busy} onClick={() => run("accept", (st) => engine.write("accept", [BigInt(deal.id)], undefined, st))}>
-                {busy === "accept" ? <Spinner /> : "✅"} {t("acceptBtn")}
+                {busy === "accept" ? <Spinner /> : <Icon name="check" />} {t("acceptBtn")}
               </button>
               <div className="rounded-2xl border-[3px] border-ink bg-blush p-3">
                 <label className="eyebrow mb-1 block" htmlFor="reason">What's wrong?</label>
@@ -299,8 +301,8 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
       {deal.state === State.Disputed && (
         <div className="flex items-center gap-3 rounded-2xl border-[3px] border-ink bg-mustard p-3 font-bold"><Spinner /> {t("juryWorking")}</div>
       )}
-      {deal.state === State.Refunded && <div className="pop rounded-2xl border-[3px] border-ink bg-mint p-4 text-lg font-bold">💸 {t("refundedBanner")}</div>}
-      {deal.state === State.Released && <div className="rounded-2xl border-[3px] border-ink bg-mint p-4 font-bold">✅ {t("releasedBanner")}</div>}
+      {deal.state === State.Refunded && <div className="pop rounded-2xl border-[3px] border-ink bg-mint p-4 text-lg font-bold"><Icon name="refund" className="mr-1 -mt-1" /> {t("refundedBanner")}</div>}
+      {deal.state === State.Released && <div className="rounded-2xl border-[3px] border-ink bg-mint p-4 font-bold"><Icon name="check" className="mr-1 -mt-1" /> {t("releasedBanner")}</div>}
 
       {lastTx && (
         <div className="flex items-center justify-between gap-2 text-xs font-semibold">
@@ -326,7 +328,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
       <div className="stripes pointer-events-none absolute inset-0 opacity-60" />
       <div className="relative">
         <div className="flex items-end gap-3">
-          <div className="grid h-28 w-28 place-items-center rounded-2xl border-[3px] border-ink bg-white text-7xl">{emojiFor(deal.title, deal.terms.emoji)}</div>
+          <ItemArt deal={deal} size={112} />
           <span className="num text-4xl">{String(deal.id + 1).padStart(2, "0")}</span>
           {scammy && <span className="stamp ml-auto bg-tomato">{t("risk_likely_scam")}</span>}
         </div>
@@ -339,7 +341,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
         {deal.terms.condition.length > 0 && (
           <div className="mt-4">
             <div className="eyebrow mb-2">{t("conditionTitle")}</div>
-            <div className="flex flex-wrap gap-2">{deal.terms.condition.map((c, i) => <span key={i} className="chip chip-sm normal-case">☑ {c}</span>)}</div>
+            <div className="flex flex-wrap gap-2">{deal.terms.condition.map((c, i) => <span key={i} className="chip chip-sm normal-case"><Icon name="check" size={13} /> {c}</span>)}</div>
           </div>
         )}
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t-[3px] border-ink pt-4 text-sm font-semibold">
@@ -351,7 +353,7 @@ export default function DealScreen({ id, juryFocus = false }: { id: number; jury
             </span>
           )}
           {rep && rep.disputesLost > 0 && (engine.mode === "sim" || (SELLER_BOT && lc(deal.seller) === lc(SELLER_BOT))) && (
-            <span className="w-full text-xs font-semibold opacity-80">This is our demo seller bot. Every judge who proves a dead code adds a lost dispute to its record, on-chain and permanent.</span>
+            <span className="w-full text-xs font-semibold opacity-80">This is our demo seller bot. Every judge who proves a dead code adds a lost dispute to its record, on-chain and permanent. The scam check uses the history the listing states, so the demo stays readable.</span>
           )}
           {freshAccount && <span className="chip chip-sm bg-mustard">Listing account {deal.terms.sellerAgeDays === 0 ? "made today" : `${deal.terms.sellerAgeDays} day old`}</span>}
           {deal.buyer !== ZERO && (

@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Hex } from "viem";
 import { useApp } from "@/lib/app";
-import { hashSecret, issuerCheck, sealOf, secretInReason } from "@/lib/seal";
+import { hashSecret, issuerCheck, issuerName, sealOf, secretInReason } from "@/lib/seal";
+import Icon from "./Icon";
 import { State, type DealView, type TLEvent } from "@/lib/types";
 import { sleep, Spinner, TxLink } from "./ui";
 
@@ -18,7 +19,7 @@ export function useSeal(events: TLEvent[], deal: DealView | null) {
 }
 
 /** Evidence anyone can re-check: the opened code hashes to the on-chain seal, plus the issuer's redeem time. */
-export function Evidence({ secret, seal, sealTime, dark = false }: { secret: string; seal: Hex; sealTime: number; dark?: boolean }) {
+export function Evidence({ secret, seal, sealTime, dark = false, issuer = "Steam" }: { secret: string; seal: Hex; sealTime: number; dark?: boolean; issuer?: string }) {
   const fp = hashSecret(secret);
   const ok = fp.toLowerCase() === seal.toLowerCase();
   const iss = issuerCheck(sealTime);
@@ -27,7 +28,7 @@ export function Evidence({ secret, seal, sealTime, dark = false }: { secret: str
   return (
     <div className="space-y-2">
       <div className={row}>
-        <span className="text-lg leading-none">{ok ? "✅" : "❌"}</span>
+        <Icon name={ok ? "check" : "x"} size={18} className="mt-0.5" />
         <span>
           <b>Code matches the seal.</b> Hash of <code className="break-all font-mono">{secret}</code> is <code className="font-mono">{mid(fp)}</code>, the same fingerprint the seller locked on-chain at {hhmm(sealTime)}.{" "}
           {ok ? "So this is exactly what the seller delivered. Neither side can claim a different code." : "This is NOT what the seller sealed."}
@@ -35,9 +36,9 @@ export function Evidence({ secret, seal, sealTime, dark = false }: { secret: str
       </div>
       {ok && (
         <div className={row}>
-          <span className="text-lg leading-none">🕑</span>
+          <Icon name="clock" size={18} className="mt-0.5" />
           <span>
-            <b>Steam says: balance Rs 0, redeemed at {hhmm(iss.redeemedAt)}</b>, that is {gap(Math.abs(sealTime - iss.redeemedAt))} {before ? "before" : "after"} the seal.{" "}
+            <b>{issuer[0].toUpperCase() + issuer.slice(1)} says: already redeemed at {hhmm(iss.redeemedAt)}</b>, that is {gap(Math.abs(sealTime - iss.redeemedAt))} {before ? "before" : "after"} the seal.{" "}
             <span className="opacity-70">(Simulated issuer lookup for the demo.)</span>
           </span>
         </div>
@@ -74,6 +75,7 @@ export default function SealPanel({
   const disputedReason = events.find((e) => e.kind === "Disputed")?.detail;
   const publicSecret = secretInReason(disputedReason);
   const isCode = deal.terms.delivery === "code" || /gift card|steam wallet/i.test(deal.title);
+  const issuer = issuerName(deal.title);
 
   const open = async () => {
     setBusy(true);
@@ -90,7 +92,7 @@ export default function SealPanel({
     if (!secret || !seal) return;
     setChecked(true);
     const iss = issuerCheck(sealTime);
-    onProof(`Code «${secret}» matches the on-chain seal, but Steam says it was already redeemed at ${hhmm(iss.redeemedAt)}, before it was sealed on-chain at ${hhmm(sealTime)}.`);
+    onProof(`Code «${secret}» matches the on-chain seal, but ${issuer} says it was already redeemed at ${hhmm(iss.redeemedAt)}, before it was sealed on-chain at ${hhmm(sealTime)}.`);
   };
 
   // Autopilot: after the cheat attempt, open the code and check it so the viewer sees the proof.
@@ -106,7 +108,7 @@ export default function SealPanel({
         await sleep(2500);
         setChecked(true);
         const iss = issuerCheck(sealTime);
-        onProof(`Code «${s}» matches the on-chain seal, but Steam says it was already redeemed at ${hhmm(iss.redeemedAt)}, before it was sealed on-chain at ${hhmm(sealTime)}.`);
+        onProof(`Code «${s}» matches the on-chain seal, but ${issuer} says it was already redeemed at ${hhmm(iss.redeemedAt)}, before it was sealed on-chain at ${hhmm(sealTime)}.`);
       } catch (e) {
         setErr((e as Error).message);
       }
@@ -121,7 +123,7 @@ export default function SealPanel({
     <div id="seal-panel" className="card card-mint scroll-mt-24 overflow-hidden p-5">
       <div className="dots pointer-events-none absolute inset-0 opacity-30" />
       <div className="relative space-y-3">
-        <h3 className="anton text-3xl leading-none">🔏 Sealed delivery</h3>
+        <h3 className="anton flex items-center gap-2 text-3xl leading-none"><Icon name="seal" size={28} /> Sealed delivery</h3>
         <p className="text-[14px] font-semibold leading-snug">
           When the seller delivered, they put the code&apos;s <b>fingerprint</b> (a keccak256 hash) on-chain. Only the real code produces this fingerprint, and the block
           timestamp shows exactly when it was sent. So nobody can later change their story.
@@ -137,7 +139,7 @@ export default function SealPanel({
 
         {isBuyer && deal.state === State.Shipped && !secret && (
           <button className="btn btn-dark w-full" disabled={busy} onClick={open}>
-            {busy ? <Spinner /> : "✉️"} Open the {isCode ? "code" : "delivery"}
+            {busy ? <Spinner /> : <Icon name="mail" />} Open the {isCode ? "code" : "delivery"}
           </button>
         )}
         {secret && (
@@ -148,15 +150,15 @@ export default function SealPanel({
             </div>
             {!checked && <div className={`rounded-2xl border-[3px] border-ink p-3 text-[14px] font-bold ${fpOk ? "bg-mint" : "bg-tomato"}`}>
               {fpOk
-                ? "✅ Fingerprint matches the seal. This is provably what the seller delivered, so neither of you can claim a different code later."
-                : "❌ Fingerprint does not match the seal. The seller sent something other than what they sealed."}
+                ? "Fingerprint matches the seal. This is provably what the seller delivered, so neither of you can claim a different code later."
+                : "Fingerprint does not match the seal. The seller sent something other than what they sealed."}
             </div>}
             {isCode && fpOk && !checked && deal.state === State.Shipped && (
               <button className="btn btn-primary w-full" onClick={check}>
-                🔎 Redeem / check balance on Steam
+                <Icon name="search" /> Check if it was already redeemed ({issuer})
               </button>
             )}
-            {checked && <Evidence secret={secret} seal={seal} sealTime={sealTime} />}
+            {checked && <Evidence secret={secret} seal={seal} sealTime={sealTime} issuer={issuer} />}
             {checked && deal.state === State.Shipped && (
               <p className="text-[13px] font-bold">The proof is copied into the dispute box. Open the dispute and the jury sees the same check.</p>
             )}
@@ -165,7 +167,7 @@ export default function SealPanel({
         {!isBuyer && !publicSecret && (
           <p className="text-[13px] font-semibold opacity-80">Only the buyer can open it. If there is a dispute, the code is published with it and anyone can check it against this seal.</p>
         )}
-        {!secret && publicSecret && <Evidence secret={publicSecret} seal={seal} sealTime={sealTime} />}
+        {!secret && publicSecret && <Evidence secret={publicSecret} seal={seal} sealTime={sealTime} issuer={issuer} />}
         {!isCode && (
           <p className="text-[13px] font-semibold opacity-80">
             Accounts and skins get a longer check window ({deal.terms.realWindow || "7 days"} in real use), so a seller who recovers the account later still loses the dispute.

@@ -20,12 +20,12 @@ const site =
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: "SwapSafe: buy from strangers without getting scammed",
+  title: "SwapSafe: buy gift cards, game items and accounts without getting scammed",
   description:
     "Escrow for gift cards, game items and accounts bought from strangers. Money locked in an Avalanche smart contract, delivery sealed on-chain, AI scam check, random-juror disputes.",
   twitter: { card: "summary_large_image" },
   openGraph: {
-    title: "SwapSafe: buy from strangers without getting scammed",
+    title: "SwapSafe: buy gift cards, game items and accounts without getting scammed",
     description: "Try the 60-second demo: AI flags the fake lifetime Netflix, the gift card code is sealed on-chain, and a random jury refunds the dead code.",
   },
 };

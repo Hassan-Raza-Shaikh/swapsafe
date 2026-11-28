@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Icon from "./Icon";
 import { useApp } from "@/lib/app";
 import { avax, short, Spinner } from "./ui";
 
@@ -36,7 +37,7 @@ export default function Header() {
             className={`btn !px-3 !py-1.5 text-sm ${theme === "funny" ? "btn-mustard" : "btn-blush"}`}
             title="Switch between the serious and the fun skin"
           >
-            <span aria-hidden>{theme === "funny" ? "😄" : "🙂"}</span>
+            <Icon name="smile" size={18} />
             <span className="hidden sm:inline">{t("themeToggle")}</span>
           </button>
           {address ? (

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Icon from "./Icon";
 import { formatEther, type Hex } from "viem";
 import { useApp } from "@/lib/app";
 import { State, type DealView, type TLEvent, type TxInfo, type TxStage } from "@/lib/types";
@@ -86,7 +87,7 @@ export default function ChainPanel({ deal, tracked, events }: { deal: DealView; 
       <div className="dots pointer-events-none absolute inset-0 opacity-15" />
       <div className="relative space-y-4 text-canvas">
         <div className="flex items-center justify-between gap-3">
-          <span className="anton text-2xl text-blush">⛓ Watch the blockchain</span>
+          <span className="anton flex items-center gap-2 text-2xl text-blush"><Icon name="chain" size={24} /> Watch the blockchain</span>
           <span className="chip chip-sm bg-canvas text-ink" title="Newest block on Avalanche Fuji">
             <span className="live-dot" style={{ background: "rgb(var(--mint))" }} /> block {head ? `#${head.block.toString()}` : "…"}
           </span>

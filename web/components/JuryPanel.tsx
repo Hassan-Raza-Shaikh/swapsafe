@@ -1,5 +1,6 @@
 "use client";
 import type { Address } from "viem";
+import Icon from "./Icon";
 import { useApp } from "@/lib/app";
 import { State, type DealView } from "@/lib/types";
 import type { Hex } from "viem";
@@ -20,7 +21,7 @@ export default function JuryPanel({ deal, jurors, votes, reason, seal, sealTime 
       <div className="stripes pointer-events-none absolute inset-0 opacity-30" />
       <div className="relative p-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="anton text-3xl text-blush">⚖️ {t("jury")}</h3>
+          <h3 className="anton flex items-center gap-2 text-3xl text-blush"><Icon name="scale" size={28} /> {t("jury")}</h3>
           <span className="chip chip-sm bg-blush">{count}/3 votes · 2 decide</span>
         </div>
         {reason && <p className="mt-3 rounded-2xl border-[3px] border-canvas/40 bg-canvas/10 p-3 font-semibold">Buyer says: “{reason}”</p>}
@@ -44,7 +45,7 @@ export default function JuryPanel({ deal, jurors, votes, reason, seal, sealTime 
             return (
               <div key={i} className={`card relative overflow-hidden p-3 text-center !shadow-hard-sm ${fill} ${v ? "pop" : ""}`}>
                 <div className="num text-xl">0{i + 1}</div>
-                <div className="text-4xl">{v === 0 ? (theme === "funny" ? "🧔" : "🧑‍⚖️") : v === 1 ? "💸" : "💼"}</div>
+                <div className="flex justify-center py-1"><Icon name={v === 0 ? "gavel" : v === 1 ? "refund" : "store"} size={36} /></div>
                 <div className="anton mt-1 text-lg">{t("juror")} {i + 1}</div>
                 <div><AddrLink address={j} profile={false} /></div>
                 <div className="mt-2 text-xs font-bold">

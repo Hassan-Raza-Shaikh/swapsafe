@@ -13,10 +13,18 @@ import FundBanner from "@/components/FundBanner";
 const body = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-body" });
 const display = Anton({ subsets: ["latin"], variable: "--font-display", weight: "400" });
 
+// Absolute base for the WhatsApp/OG preview image: the production domain on Vercel.
+const site =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined) ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(site),
   title: "SwapSafe: buy from strangers without getting scammed",
   description:
     "Escrow link for any OLX, Facebook or WhatsApp deal. Money locked in an Avalanche smart contract, AI scam check, random-juror disputes.",
+  twitter: { card: "summary_large_image" },
   openGraph: {
     title: "SwapSafe: buy from strangers without getting scammed",
     description: "Try the 60-second demo: AI flags the fake PS5, your money waits in escrow, a random jury refunds the brick.",

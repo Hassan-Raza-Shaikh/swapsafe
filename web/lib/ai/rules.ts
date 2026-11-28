@@ -96,7 +96,7 @@ export function ruleHits(req: ScamCheckRequest): Hit[] {
       id: "pay_outside",
       weight: 40,
       reason: "Asks for payment outside escrow (advance, EasyPaisa/JazzCash or direct transfer). Escrow exists so you never have to do this.",
-      funny: "Advance mein EasyPaisa? Na beta na. Pehle maal, phir paisa.",
+      funny: "Advance mein EasyPaisa? Na beta na. Pehle code, phir paisa.",
     });
   }
 
@@ -118,8 +118,8 @@ export function ruleHits(req: ScamCheckRequest): Hit[] {
     hits.push({
       id: "new_seller",
       weight: 15,
-      reason: "Brand-new seller wallet with no completed deals.",
-      funny: `Kal paida hua account aur aaj ${m?.label ?? "itna mehenga maal"} bech raha hai? Wah.`,
+      reason: completed === 0 ? "Brand-new seller wallet with no completed deals." : `Very new seller: account ${age} day${age === 1 ? "" : "s"} old with only ${completed} completed deal${completed === 1 ? "" : "s"}.`,
+      funny: `Kal paida hua account aur aaj ${m?.label ?? "itni qeemti cheez"} bech raha hai? Wah.`,
     });
   }
   if (lost >= 2 || (lost >= 1 && lost >= completed)) {

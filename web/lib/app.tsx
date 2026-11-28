@@ -154,7 +154,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setFundError(null);
     try {
       const bal = await engine.balance(a).catch(() => BigInt("0"));
-      if (bal < BigInt("60000000000000000")) await engine.fund(a);
+      if (bal < BigInt("35000000000000000")) await engine.fund(a); // enough for a 0.03 AVAX demo deal + gas
       await refreshBalance();
       mark("wallet");
     } catch (e) {

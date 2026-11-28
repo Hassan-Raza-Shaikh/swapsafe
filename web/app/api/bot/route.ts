@@ -72,7 +72,7 @@ export async function POST(req: Request) {
         if (!to || !isAddress(to)) return err("Bad address");
         if (!funderKey) return err("Funder not configured", 503);
         const bal = await pub.getBalance({ address: to });
-        if (bal >= parseEther("0.1")) return NextResponse.json({ skipped: true });
+        if (bal >= parseEther("0.035")) return NextResponse.json({ skipped: true });
         const last = recentFunds.get(to.toLowerCase()) || 0;
         if (Date.now() - last < 60_000) return NextResponse.json({ skipped: true });
         recentFunds.set(to.toLowerCase(), Date.now());
@@ -84,7 +84,7 @@ export async function POST(req: Request) {
             h = await client.writeContract({ address: FAUCET_ADDRESS, abi: FAUCET_ABI, functionName: "dripTo", args: [to], chain });
           } catch {
             // Faucet cooldown/empty: fall back to a direct transfer from the funder.
-            h = await client.sendTransaction({ to, value: parseEther("0.3"), chain });
+            h = await client.sendTransaction({ to, value: parseEther("0.05"), chain });
           }
           await pub.waitForTransactionReceipt({ hash: h });
           return h;

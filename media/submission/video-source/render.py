@@ -4,8 +4,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from lines import ORDER
 W,H,FPS=1920,1080,30
 VO=json.load(open('vo.json'))
-FR=json.load(open('/home/user/rec/run1/frames.json')); TS0=FR[0]['ts']
-FTS=[f['ts']-TS0 for f in FR]; FN=['/home/user/rec/'+f['name'] for f in FR]
+SRC={}
+for run in ('run1','run2'):
+    fr=json.load(open(f'/home/user/rec/{run}/frames.json')); t0=fr[0]['ts']
+    SRC[run]=([f['ts']-t0 for f in fr],['/home/user/rec/'+f['name'] for f in fr])
 GAP=0.32; LEAD=0.35; TAIL=0.55
 INK=(0,66,80); CANVAS=(239,225,219); MUSTARD=(255,200,87); MINT=(183,228,204); BLUSH=(255,214,222); TOMATO=(255,132,102)
 FB=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Bold.otf',44)
@@ -25,7 +27,7 @@ S={s['id']:s for s in scenes}
 def at(sc,i,frac=0.0):
     s=S[sc]['s'][i]; return s['t0']+(s['t1']-s['t0'])*frac
 # --- shots: (start_time, def). each shot runs until next shot start.
-def site(v0,v1,c0,c1=None,step=None,live=True,note=None): return {'k':'site','v':(v0,v1),'c0':c0,'c1':c1 or c0,'step':step,'live':live,'note':note}
+def site(v0,v1,c0,c1=None,step=None,live=True,note=None,src='run2'): return {'k':'site','v':(v0,v1),'c0':c0,'c1':c1 or c0,'step':step,'live':live,'note':note,'src':src}
 def card(name,z0=None,z1=None,step=None): return {'k':'card','img':name,'c0':z0 or (0,0,1920),'c1':z1 or z0 or (0,0,1920),'step':step}
 EXL=270+6; EXT=190+6; K=1380/1389
 def exr(x0,y0,x1,y1,w):  # zoom box centered on explorer region
@@ -34,21 +36,21 @@ def exr(x0,y0,x1,y1,w):  # zoom box centered on explorer region
 shots=[
  (0,card('hook_1')),(at('hook',0,0.55),card('hook_2')),(at('hook',1,0.0),card('hook_3')),(at('hook',1,0.35),card('hook_4')),(at('hook',1,0.7),card('hook_5')),
  (at('hook',2,0)-0.2,card('trust',(0,0,1920),(60,40,1780))),
- (S['intro']['t0'],site(0,4.8,(0,0,1440),(40,30,960))),
- (S['scam']['t0'],site(12.3,18.5,(0,0,1440),step='Free test wallet, no setup')),
- (at('scam',1,0),site(19.6,21.4,(60,30,1000),step='Step 1 · AI scam check')),
- (at('scam',2,0)-0.3,site(21.6,26.0,(380,250,820),(420,290,700),step='Step 1 · AI scam check')),
- (S['pay']['t0'],site(26.4,35.5,(90,50,1000),(130,70,920),step='Step 2 · Money locked in the contract')),
- (S['seal']['t0'],site(38,49,(90,50,1000),(300,120,800),step='Step 3 · Code sealed on-chain')),
+ (S['intro']['t0'],site(0,4.8,(0,0,1440),(40,30,1150),src='run1')),
+ (S['scam']['t0'],site(12.3,18.5,(0,0,1440),step='Free test wallet, no setup',src='run1')),
+ (at('scam',1,0),site(14.3,15.6,(60,30,1000),step='Step 1 · AI scam check')),
+ (at('scam',2,0)-0.3,site(15.9,23.0,(390,166,760),(420,200,700),step='Step 1 · AI scam check')),
+ (S['pay']['t0'],site(24.3,31.5,(90,50,1000),(130,70,920),step='Step 2 · Money locked in the contract')),
+ (S['seal']['t0'],site(34,43,(90,50,1000),(300,120,800),step='Step 3 · Code sealed on-chain')),
  (at('seal',2,0)-0.2,card('ex_seal',exr(0,380,1389,868,1650),exr(492,640,1352,720,1150),step=None)),
- (S['cheat']['t0'],site(60.5,66.5,(360,200,800),(400,330,680),step='Step 4 · The seller tries to cheat')),
+ (S['cheat']['t0'],site(50.8,54.0,(380,180,760),(410,240,680),step='Step 4 · The seller tries to cheat')),
  (at('cheat',1,0.25),card('ex_cheat',(110,62,1700),exr(20,150,700,300,960))),
- (S['prove']['t0'],site(73.0,79.0,(60,30,800),(80,60,700),step='Step 5 · Proof, not opinions',note='Steam lookup is simulated in the demo')),
+ (S['prove']['t0'],site(62.5,71.0,(60,30,800),(80,60,700),step='Step 5 · Proof, not opinions',note='Steam lookup is simulated in the demo')),
  (at('prove',2,0)-0.2,card('ex_dispute',(110,62,1700),exr(492,620,1352,720,960))),
- (S['jury']['t0'],site(79.5,86.5,(60,30,1100),(120,60,950),step='Step 6 · Random staked jury')),
+ (S['jury']['t0'],site(72.0,79.5,(60,30,1100),(120,60,950),step='Step 6 · Random staked jury')),
  (at('jury',1,0.3),card('ex_vote',(110,62,1700),exr(476,170,1360,320,960))),
- (S['recap']['t0'],site(86.5,92.0,(90,40,1050),(150,90,900),step='Every step was a real Fuji transaction')),
- (S['whatif']['t0'],site(95.0,103.0,(0,0,1440),(60,40,1100),step='The grey areas, answered')),
+ (S['recap']['t0'],site(81.5,87.0,(90,40,1050),(150,90,900),step='Every step was a real Fuji transaction')),
+ (S['whatif']['t0'],site(89.4,97.4,(0,0,1440),(60,40,1100),step='The grey areas, answered')),
  (at('whatif',1,0),card('whatif_1')),(at('whatif',2,0),card('whatif_2')),(at('whatif',3,0),card('whatif_3')),(at('whatif',4,0),card('whatif_4')),
  (S['avax']['t0'],card('avax',(0,0,1920),(40,25,1840))),
  (S['close']['t0'],card('close',(0,0,1920),(30,20,1860))),
@@ -91,7 +93,7 @@ def shot_frame(i,t):
     u=(t-st)/max(0.001,en-st)
     if sd['k']=='site':
         v=sd['v'][0]+(sd['v'][1]-sd['v'][0])*max(0,min(1,u))
-        j=max(0,min(len(FTS)-1,bisect.bisect_right(FTS,v)-1)); src=load(FN[j]); scale=1440/src.width
+        FTS,FN=SRC[sd['src']]; j=max(0,min(len(FTS)-1,bisect.bisect_right(FTS,v)-1)); src=load(FN[j]); scale=1440/src.width
     else:
         src=load('cards/'+sd['img']+'.png'); scale=1
     x,y,w=lerp(sd['c0'],sd['c1'],ease(u)); h=w*9/16

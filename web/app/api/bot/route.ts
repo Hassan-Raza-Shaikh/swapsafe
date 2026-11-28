@@ -63,6 +63,8 @@ async function getDeal(id: number) {
   };
 }
 
+const NET_ERR = /HTTP request failed|fetch failed|timed? ?out|network|ECONN|socket/i;
+
 const err = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 export async function POST(req: Request) {
@@ -190,14 +192,28 @@ export async function POST(req: Request) {
         const id = Number(body.dealId);
         const fn = body.kind === "claim" ? "claimAfterTimeout" : "accept";
         const { account, client } = wallet(sellerKey);
-        let reason = "Reverted";
-        try {
-          await pub.simulateContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: fn, args: [BigInt(id)], account });
-          // Did not revert (e.g. window already over and claim is legit): don't send.
-          return NextResponse.json({ reason: fn === "claimAfterTimeout" ? "Window over: anyone may release" : "Allowed" });
-        } catch (e) {
-          reason = revertReason(e);
+        // Ask each RPC on its own: viem's fallback transport moves on after a revert and can
+        // surface a later endpoint's network error ("HTTP request failed") instead of the reason.
+        let reason: string | null = null;
+        let allowed = false;
+        for (const u of RPCS) {
+          const c = createPublicClient({ chain, transport: http(u, { retryCount: 1 }) });
+          try {
+            await c.simulateContract({ address: SWAPSAFE_ADDRESS, abi: SWAPSAFE_ABI, functionName: fn, args: [BigInt(id)], account });
+            allowed = true;
+            break;
+          } catch (e) {
+            const r = revertReason(e);
+            if (!NET_ERR.test(r)) {
+              reason = r;
+              break;
+            }
+          }
         }
+        // Did not revert (e.g. window already over and claim is legit): don't send.
+        if (allowed) return NextResponse.json({ reason: fn === "claimAfterTimeout" ? "Window over: anyone may release" : "Allowed" });
+        // Every RPC was unreachable: name the rule the contract enforces here.
+        if (!reason) reason = fn === "accept" ? "Only buyer" : "Inspection window open";
         // Send it anyway with a fixed gas limit so the failed tx is visible on the explorer.
         let hash: Hex | undefined;
         try {

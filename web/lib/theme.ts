@@ -5,7 +5,7 @@ export type ThemeName = "serious" | "funny";
 const serious = {
   brand: "SwapSafe",
   tagline: "Buy game items, gift cards and accounts from strangers without getting scammed.",
-  heroTitle: "Buying a gift card, game skin or account from a stranger? Pay a smart contract instead. The code is sealed on-chain when it's delivered, so if it's already used, the proof gets you a refund.",
+  heroTitle: "Every gift card and game account deal on Discord is a trust fall. SwapSafe removes the trust. The money waits in a smart contract, the code is sealed on-chain, and if anyone lies, the blockchain shows who.",
   heroSub:
     "Share a SwapSafe link in any Discord, Facebook or WhatsApp deal for gift cards, game skins or accounts. The buyer pays into a smart contract on Avalanche, the AI flags scammy listings, the delivered code is sealed on-chain, and if it doesn't work a random jury checks the proof.",
   stat: "Online buy/sell fraud is one of the most reported cybercrimes in Pakistan, and most victims never see their money again.",
@@ -142,7 +142,7 @@ const funny: Record<CopyKey, string> = {
   ...serious,
   brand: "Pakka Deal",
   tagline: "Gift card, skin, account pe dhoka? Ab nahi.",
-  heroTitle: "Paisa smart contract ko do, ajnabi ko nahi. Code ki mohar on-chain lagti hai, to agar code pehle se use hua nikla, saboot Panchayat ke saamne hai aur paisa wapas. Pakka.",
+  heroTitle: "Discord pe har gift card aur game account deal ek andha bharosa hai. Pakka Deal bharosa hata deta hai. Paisa smart contract mein, code ki mohar on-chain, aur jo jhoot bole, blockchain bata deta hai kaun.",
   heroSub:
     "Kisi bhi Discord, Facebook ya WhatsApp deal mein Pakka Deal link bhejo. Paisa Avalanche ke smart contract mein lock, Khala Shak har listing sungh leti hain, code ki mohar on-chain, aur jhoot pakarne ke liye Panchayat.",
   statLabel: "Masla",

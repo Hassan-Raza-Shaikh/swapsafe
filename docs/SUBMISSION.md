@@ -9,6 +9,8 @@ Image files are in `swapsafe/media/submission/`.
 
 ---
 
+**Hook:** Every gift card and game account deal on Discord is a trust fall. SwapSafe removes the trust. The money waits in a smart contract, the code is sealed on-chain, and if anyone lies, the blockchain shows who.
+
 ## Basics
 
 **Project logo** (square): `media/submission/logo.png`
@@ -55,6 +57,19 @@ A SwapSafe deal is just a link you can drop into any chat.
 5. **Honest sellers are protected too.** If the buyer stays silent, the money auto-releases to the seller when the check window ends. If the buyer redeemed the code after the seal, the jury pays the seller.
 6. **Reputation that can't be wiped.** Completed deals and lost disputes are written to the seller's wallet, across every platform.
 
+## But what if…?
+
+| Question | Answer | Status |
+|---|---|---|
+| Why not just use JazzCash, EasyPaisa or Daraz? | Wallet apps move money, they don't hold it until the code works, and Daraz escrow only works inside Daraz. With SwapSafe no company holds the money: nobody can run off with it, freeze it or lose it, and it works in any chat as a link. | Works today |
+| The buyer says "the code didn't work" but actually used it? | The seal proves exactly which code was sent and when. A redeem *after* the seal means the buyer used it, and the jury pays the seller. A fake dispute will also cost the buyer a fee. | Works today · dispute fee in V2 |
+| The seller sends a code that's already used? | A redeem *before* the seal means it was dead when sent. The seller loses the deal and the buyer is refunded. The lost dispute stays on the seller's wallet permanently, and in V2 the seller also loses their listing deposit. | Works today · deposit in V2 |
+| The seller takes the account back later? | Accounts get a 7-day check window, and shared plans 30 days, before any money is released. A takeback inside the window means a dispute, with the seal as proof. | Any window works today · 7-day minimum enforced in V2 |
+| Can't the seller bribe the jurors? | Jurors are picked at random per dispute from a staked pool, so nobody knows who will judge, and they're paid only when they vote with the majority. The evidence (seal + redeem time) is public, so a bribed vote stands out. | Works today · Chainlink VRF on the roadmap |
+| Normal people don't have crypto. | To try it, they don't need any: the site creates and funds a wallet automatically. For real money: pay in rupees via JazzCash/EasyPaisa, converted to a rupee stablecoin behind the scenes. | Roadmap |
+| Isn't the code public on a blockchain? | No. Only its fingerprint (a hash) goes on-chain, and you can't recover the code from it. The code is published only during a dispute, when it's already dead. | Works today |
+| How does SwapSafe make money? | A 1.5% fee per completed deal, taken from escrow by the contract. | V2 (the demo charges nothing) |
+
 ## Why it needs a blockchain
 
 | Company escrow | SwapSafe |
@@ -88,7 +103,7 @@ A SwapSafe deal is just a link you can drop into any chat.
 
 ## Business model
 
-A 1 to 2% fee per completed deal, paid from escrow; jurors are paid from that fee. A "Pay with SwapSafe" button and API for Discord servers, Instagram shops, WhatsApp sellers and classifieds sites. We start with gift cards and game items, the most scammed categories, in university buy/sell groups.
+A 1.5% fee per completed deal (V2), paid from escrow; jurors are paid from that fee. A "Pay with SwapSafe" button and API for Discord servers, Instagram shops, WhatsApp sellers and classifieds sites. We start with gift cards and game items, the most scammed categories, in university buy/sell groups.
 
 ## What's next
 

@@ -9,6 +9,7 @@ import { State, type DealView } from "@/lib/types";
 import DealCard from "@/components/DealCard";
 import Reveal from "@/components/Reveal";
 import ChainStrip from "@/components/ChainStrip";
+import WhatIf from "@/components/WhatIf";
 import ChatDemo from "@/components/ChatDemo";
 import ProofPanel from "@/components/ProofPanel";
 import { Spinner } from "@/components/ui";
@@ -106,6 +107,7 @@ export default function Home() {
 
       {/* LISTINGS */}
       <Reveal><ChainStrip /></Reveal>
+      <Reveal><WhatIf /></Reveal>
 
       <Reveal as="section">
       <div id="listings" className="scroll-mt-24">

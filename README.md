@@ -2,6 +2,8 @@
 
 **Buy gift cards, game items and accounts from strangers without getting scammed.**
 
+> Every gift card and game account deal on Discord is a trust fall. SwapSafe removes the trust. The money waits in a smart contract, the code is sealed on-chain, and if anyone lies, the blockchain shows who.
+
 Send a SwapSafe link in any Discord, Facebook or WhatsApp deal for a gift card, game skin, top-up or account. The buyer's money sits in a smart contract on Avalanche. When the seller delivers, the code's fingerprint (a hash) is sealed on-chain, so nobody can later change their story about what was sent. AI flags scammy listings before anyone pays, and if the code is dead, three random jurors check the proof, not a company.
 
 > Docs: [video script](docs/VIDEO_SCRIPT.md) · [pitch outline](docs/PITCH.md)
@@ -49,6 +51,19 @@ Online buying between strangers runs on trust, and in Pakistan that trust is bro
 - Globally, TSB found **34% of Facebook Marketplace listings** it tested were scams. Meta's answer: "we don't facilitate payments or shipping." ([Sky News via Yahoo, Jan 2024](https://uk.news.yahoo.com/more-third-facebook-marketplace-ads-123800971.html)) About **13% of US adults** have fallen for a social-marketplace scam. ([Norton, 2026](https://us.norton.com/blog/research/marketplace-scam-statistics))
 
 Digital goods are the worst case. Gift cards, game currency, skins and accounts are sold in Discord servers, Facebook groups and WhatsApp chats that never hold the money, delivery is instant and invisible, and afterwards it's one person's word against the other's: "the code was already used" versus "you used it yourself". So the buyer either pays first and hopes, or the seller sends the code first and hopes.
+
+## But what if…?
+
+| Question | Answer | Status |
+|---|---|---|
+| Why not just use JazzCash, EasyPaisa or Daraz? | Wallet apps move money, they don't hold it until the code works, and Daraz escrow only works inside Daraz. With SwapSafe no company holds the money: nobody can run off with it, freeze it or lose it, and it works in any chat as a link. | Works today |
+| The buyer says "the code didn't work" but actually used it? | The seal proves exactly which code was sent and when. A redeem *after* the seal means the buyer used it, and the jury pays the seller. A fake dispute will also cost the buyer a fee. | Works today · dispute fee in V2 |
+| The seller sends a code that's already used? | A redeem *before* the seal means it was dead when sent. The seller loses the deal and the buyer is refunded. The lost dispute stays on the seller's wallet permanently, and in V2 the seller also loses their listing deposit. | Works today · deposit in V2 |
+| The seller takes the account back later? | Accounts get a 7-day check window, and shared plans 30 days, before any money is released. A takeback inside the window means a dispute, with the seal as proof. | Any window works today · 7-day minimum enforced in V2 |
+| Can't the seller bribe the jurors? | Jurors are picked at random per dispute from a staked pool, so nobody knows who will judge, and they're paid only when they vote with the majority. The evidence (seal + redeem time) is public, so a bribed vote stands out. | Works today · Chainlink VRF on the roadmap |
+| Normal people don't have crypto. | To try it, they don't need any: the site creates and funds a wallet automatically. For real money: pay in rupees via JazzCash/EasyPaisa, converted to a rupee stablecoin behind the scenes. | Roadmap |
+| Isn't the code public on a blockchain? | No. Only its fingerprint (a hash) goes on-chain, and you can't recover the code from it. The code is published only during a dispute, when it's already dead. | Works today |
+| How does SwapSafe make money? | A 1.5% fee per completed deal, taken from escrow by the contract. | V2 (the demo charges nothing) |
 
 ## Why blockchain, and not a normal escrow service?
 
@@ -238,7 +253,7 @@ npm run dev                        # http://localhost:3000
 
 ## Business model
 
-- **1 to 2% fee per completed deal**, paid from escrow. Cheaper than losing a Rs 5,000 gift card to a dead code, and cheaper than card-based buyer protection.
+- **1.5% fee per completed deal**, paid from escrow (V2). Cheaper than losing a Rs 5,000 gift card to a dead code, and cheaper than card-based buyer protection.
 - **Juror fee** comes out of that cut, so honest jurors earn for good verdicts.
 - **Embeddable link and API** for classifieds sites, Instagram shops and WhatsApp sellers who want a "Pay with SwapSafe" button.
 

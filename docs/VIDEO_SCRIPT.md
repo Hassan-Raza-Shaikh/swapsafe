@@ -20,7 +20,7 @@
 
 | Time | Scene | On screen (shot) | Voiceover | Caption / overlay |
 |---|---|---|---|---|
-| 0:00–0:10 | **1. Hook** | Landing page hero: "Buying codes from a stranger? SwapSafe it." | "You buy a gift card in a Discord server. The seller sends the code. It says 'already redeemed'. He says you used it. Who's lying? Today, nobody can tell, so nobody gets their money back." | "Gift cards · game skins · accounts" |
+| 0:00–0:10 | **1. Hook** | Landing page hero with the hook line. | "Every gift card and game account deal on Discord is a trust fall. SwapSafe removes the trust. The money waits in a smart contract, the code is sealed on-chain, and if anyone lies, the blockchain shows who." | "Trust fall → no trust needed" |
 | 0:10–0:15 | **2. Intro** | Click **Try it in 60 seconds**. Wallet chip appears with test AVAX. | "SwapSafe fixes that with one link. No wallet needed. This button just gave me a test wallet with free AVAX." | "No wallet. No setup." |
 | 0:15–0:27 | **3. AI flags the fake Netflix** | Open "Netflix Premium LIFETIME account, Rs 499". Red badge, score and reasons. | "Before anyone pays, AI checks every listing. A lifetime Netflix account for 499 rupees, pay on JazzCash first? Lifetime accounts are always stolen logins. Red flag, reasons spelled out." | Highlight each reason |
 | 0:27–0:42 | **4. Buy the gift card, money locked** | Open "Steam Wallet gift card, Rs 5,000". Press and hold **Pay into escrow**. Money strip moves to the contract. Watch the blockchain panel: signed, sent, in block #. | "This Steam card looks legit, so I pay. The money goes into a smart contract on Avalanche, not to the seller. Here it is landing in a block." | "Money locked in the contract, not with the seller" |
@@ -28,7 +28,7 @@
 | 0:57–1:07 | **6. Seller tries to grab the money** | Seller cheat panel → revert "Only buyer" with the require() line. | "Can the seller just take the money now? The contract says no. There is no withdraw button." | "Transaction reverted" |
 | 1:07–1:30 | **7. Open, check, prove** | Click **Open the code** → "Fingerprint matches the seal". Click **check balance on Steam** → "redeemed 2h 13m before the seal". Hold **Code is dead!**. | "I open the code. My browser hashes it: it matches the seal, so this is exactly what he sent. Steam says it was redeemed two hours before he sealed it. So it was dead when he sold it. That's not my word against his. That's proof." | "Matches the seal ✅" · "Redeemed BEFORE delivery → seller lied" |
 | 1:30–1:45 | **8. Jury → refund** | Jury panel shows the same evidence. Votes: Refund, Refund. Verdict, balance up. Seller profile: disputes lost 1. | "Three random jurors from a staked pool see the same check. Two vote refund, and the contract pays me back by itself. And if I'd used the code myself, the timestamps would show that too, and the seller gets paid." | "2 of 3 votes → automatic refund" |
-| 1:45–2:00 | **9. Why blockchain + business** | End cards, then logo + live URL + contract address. | "Discord and WhatsApp never hold your money. SwapSafe is a link that works in any chat, the contract holds the money, and the seal means nobody can lie about delivery. We take 1 to 2 percent per deal. SwapSafe. Buy codes from strangers, without the scam." | "Works in any chat · Nobody holds the money · Nobody can change their story" · https://swapsafe-delta.vercel.app |
+| 1:45–2:00 | **9. Why blockchain + business** | End cards, then logo + live URL + contract address. | "Discord and WhatsApp never hold your money. SwapSafe is a link that works in any chat, the contract holds the money, and the seal means nobody can lie about delivery. We take 1.5 percent per completed deal. SwapSafe. Buy codes from strangers, without the scam." | "Works in any chat · Nobody holds the money · Nobody can change their story" · https://swapsafe-delta.vercel.app |
 
 ## Shot list (record in this order)
 
@@ -57,3 +57,7 @@
 - Fuji slow: record the scene again later; never fake a transaction.
 - AI endpoint down: the rule-based fallback still shows a warning. Say "AI check" anyway only if the fallback label is honest ("scam check").
 - Jury bot doesn't vote: vote manually from the juror keys with `cast send <SwapSafe> "vote(uint256,bool)" <dealId> true` and record the jury view updating.
+
+## Answering the "but what if" questions (for Q&A or a 15-second insert)
+
+Point the camera at the **But what if…?** section on the home page. Each card says whether it works today, is coming in V2, or is on the roadmap. Don't claim V2 features (seller deposit, dispute fee, 7-day minimum, 1.5% fee) as live.
